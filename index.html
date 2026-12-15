@@ -69,6 +69,75 @@ kbd{font-family:Bungee;font-size:12px;border:2px solid var(--ink);border-radius:
 .cta{text-align:center;display:flex;flex-direction:column;gap:20px;align-items:center}
 footer{background:var(--ink);color:#d6d6d6;padding:24px 0;font-size:14px}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+/* overview video */
+.demo{background:var(--y);border-top:3px solid var(--ink)}
+.player{position:relative;aspect-ratio:16/9;background:var(--ink);color:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--ink);overflow:hidden;container-type:inline-size;cursor:pointer;user-select:none}
+.vs{position:absolute;inset:0 0 44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3cqw;padding:4cqw;opacity:0;transition:opacity .35s;pointer-events:none}
+.vs.on{opacity:1}
+.v-big{font-family:Bungee,Impact,sans-serif;font-size:6.4cqw;line-height:1.05;text-align:center}
+.v-big em{font-style:normal;color:var(--y)}
+.v-sub{font-size:2.4cqw;font-weight:800;color:#cfcfcf;text-align:center}
+.v-kick{font-family:Bungee;font-size:1.6cqw;color:var(--y);letter-spacing:.1em}
+.on .rise{animation:rise .55s cubic-bezier(.2,.8,.3,1.2) both;animation-delay:var(--d,0s)}
+@keyframes rise{from{opacity:0;transform:translateY(3cqw) scale(.96)}}
+.v-row{display:flex;gap:1.6cqw;align-items:center;justify-content:center;flex-wrap:wrap}
+.chip{font-family:Bungee;font-size:1.7cqw;border:.3cqw solid #fff;border-radius:1cqw;padding:.6cqw 1.4cqw}
+/* customize */
+.runner{width:12cqw;height:auto}
+.on .shirt{animation:shirt 3s steps(1) infinite}
+@keyframes shirt{0%{fill:#ffd23f}25%{fill:#ff6fae}50%{fill:#2ec4b6}75%{fill:#4361ee}}
+/* road */
+.road3{position:relative;width:30cqw;height:26cqw;background:#4a4e55;border:.3cqw solid #fff;border-radius:1cqw;overflow:hidden;display:grid;grid-template-columns:repeat(3,1fr)}
+.road3 i{border-right:.25cqw dashed rgba(255,255,255,.5)}.road3 i:last-of-type{border:0}
+.ob{position:absolute;top:0;width:8cqw;height:3.4cqw;left:calc(var(--l)*10cqw + 1cqw);border-radius:.6cqw;font:400 1.2cqw Bungee;color:#fff;display:flex;align-items:center;justify-content:center;transform:translateY(-5cqw);border:.25cqw solid var(--ink)}
+.on .ob{animation:fall 1.5s linear both;animation-delay:var(--d)}
+@keyframes fall{to{transform:translateY(28cqw)}}
+.me{position:absolute;bottom:1.5cqw;left:3.2cqw;width:3.6cqw;height:3.6cqw;border-radius:50%;background:var(--y);border:.3cqw solid #fff}
+.on .me{animation:dodge 4s ease-in-out both}
+@keyframes dodge{0%,12%{transform:translateX(10cqw)}20%,62%{transform:translateX(20cqw)}70%,100%{transform:translateX(10cqw)}}
+.v-split{display:flex;gap:5cqw;align-items:center}
+.v-split .v-big{text-align:left;font-size:4.6cqw}.v-split .v-sub{text-align:left}
+/* question */
+.qcard{background:var(--paper);color:var(--ink);border-radius:1.4cqw;padding:2cqw;width:62cqw;display:flex;flex-direction:column;gap:1.6cqw;border:.3cqw solid #fff}
+.qcard b{font-size:2.3cqw;text-align:center;font-weight:900}
+.qo{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2cqw}
+.qo span{border:.3cqw solid var(--ink);border-radius:1cqw;padding:1.2cqw .6cqw;text-align:center;font-weight:900;font-size:1.7cqw}
+.on .pickme{animation:pick .5s 1.6s both}
+@keyframes pick{50%{transform:scale(1.12)}to{transform:scale(1.06);box-shadow:0 0 0 .5cqw #7dff8a}}
+.plus{font-family:Bungee;font-size:3.4cqw;color:#7dff8a;opacity:0}
+.on .plus{animation:plus 1.2s 1.9s both}
+@keyframes plus{20%{opacity:1;transform:translateY(-1cqw)}80%{opacity:1}to{opacity:0;transform:translateY(-3cqw)}}
+/* cash */
+.billv{font-family:Bungee;font-size:2cqw;padding:.8cqw 1.4cqw;border-radius:.8cqw;border:.3cqw solid #fff}
+.shopv{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4cqw;width:80cqw}
+.shopv div{background:#fff;color:var(--ink);border-radius:1cqw;padding:1.4cqw;text-align:center;font-weight:900;font-size:1.7cqw}
+.shopv small{display:block;font-family:Bungee;font-size:1.4cqw;color:var(--n);margin-top:.4cqw}
+/* route */
+.track{position:relative;width:80cqw;height:6cqw}
+.track:before{content:"";position:absolute;left:0;right:0;top:50%;height:.5cqw;background:#555;transform:translateY(-50%)}
+.fill{position:absolute;left:0;top:50%;height:.5cqw;background:var(--y);transform:translateY(-50%);width:0}
+.on .fill{animation:fillw 2.4s .3s ease-in-out both}
+@keyframes fillw{to{width:100%}}
+.dots{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center}
+.dots span{width:5cqw;height:5cqw;border-radius:50%;background:#333;border:.3cqw solid #fff;font:400 1.8cqw Bungee;display:flex;align-items:center;justify-content:center}
+.on .dots span{animation:lit .3s both;animation-delay:calc(.3s + var(--i)*.32s)}
+@keyframes lit{to{background:var(--y);color:var(--ink)}}
+.on .dots span.last{animation-name:litr}
+@keyframes litr{to{background:var(--r);color:#fff}}
+/* cta */
+.vlogo{font-family:'Bungee Shade',Bungee;font-size:11cqw;color:var(--y);line-height:.9}
+.vbtn{font-family:Bungee;font-size:2.2cqw;background:var(--r);border:.3cqw solid #fff;border-radius:1cqw;padding:1.2cqw 3cqw}
+/* controls */
+.ctrl{position:absolute;left:0;right:0;bottom:0;height:44px;display:flex;align-items:center;gap:12px;padding:0 12px;background:rgba(0,0,0,.55);cursor:default}
+.ctrl button{width:32px;height:32px;border-radius:8px;border:2px solid #fff;background:transparent;color:#fff;font:900 13px Nunito;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center}
+.ctrl button:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+.bar{flex:1;height:8px;background:#444;border-radius:4px;overflow:hidden;cursor:pointer}
+.bar i{display:block;height:100%;width:0;background:var(--y)}
+.time{font:800 13px Nunito;color:#ddd;min-width:76px;text-align:right}
+.paused .vs *{animation-play-state:paused!important}
+.player .bigplay{position:absolute;inset:0 0 44px;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);font:400 2.4cqw Bungee;color:#fff;gap:1.4cqw;opacity:0;transition:opacity .2s;pointer-events:none}
+.player.paused .bigplay{opacity:1}
+.bigplay span{width:9cqw;height:9cqw;border-radius:50%;background:var(--r);border:.4cqw solid #fff;display:flex;align-items:center;justify-content:center;font-size:3cqw}
 @media(max-width:860px){header{grid-template-columns:minmax(0,1fr);gap:28px;padding:32px 0 40px}.steps,.shop,.sign ol{grid-template-columns:minmax(0,1fr)}.shop{gap:28px}.sign li:nth-last-child(2){border-bottom:2px dashed #444}section{padding:48px 0}}
 </style>
 </head>
@@ -119,6 +188,29 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 </header>
 </div>
 
+<section class="demo">
+  <div class="wrap">
+    <div class="head"><div class="label">QUICK OVERVIEW</div><h2>RUTA in 25 seconds</h2></div>
+    <div class="player paused" id="player" role="region" aria-label="Animated overview of RUTA">
+      <div class="vs"><div class="v-kick rise">FINALS WEEK</div><div class="v-big rise" style="--d:.2s">Your reviewer is<br>boring. <em>Run it.</em></div><div class="v-sub rise" style="--d:.5s">RUTA turns the Multimedia lessons into a 3D street runner.</div></div>
+      <div class="vs"><div class="v-split">
+        <svg class="runner rise" viewBox="0 0 60 100" aria-hidden="true"><rect x="16" y="4" width="28" height="8" fill="#222"/><rect x="16" y="10" width="28" height="24" fill="#e0ac69"/><rect x="22" y="18" width="4" height="5" fill="#1a1a1a"/><rect x="34" y="18" width="4" height="5" fill="#1a1a1a"/><rect class="shirt" x="12" y="36" width="36" height="34" fill="#ffd23f"/><rect x="4" y="38" width="8" height="26" fill="#e0ac69"/><rect x="48" y="38" width="8" height="26" fill="#e0ac69"/><rect x="16" y="70" width="12" height="26" fill="#1d3557"/><rect x="32" y="70" width="12" height="26" fill="#1d3557"/></svg>
+        <div style="display:flex;flex-direction:column;gap:2cqw"><div class="v-kick rise">STEP 1</div><div class="v-big rise" style="--d:.15s">Make your<br><em>runner</em></div><div class="v-row rise" style="--d:.4s;justify-content:flex-start"><span class="chip">Skin</span><span class="chip">Hair</span><span class="chip">Outfit</span><span class="chip">Salakot</span></div></div>
+      </div></div>
+      <div class="vs"><div class="v-split">
+        <div class="road3 rise"><i></i><i></i><i></i><span class="ob" style="--l:1;--d:.1s;background:#d62828">JEEPNEY</span><span class="ob" style="--l:0;--d:1.2s;background:#b07a3c">DOG</span><span class="ob" style="--l:2;--d:2.3s;background:#1d3557">BANNER</span><span class="me"></span></div>
+        <div style="display:flex;flex-direction:column;gap:2cqw"><div class="v-kick rise">STEP 2</div><div class="v-big rise" style="--d:.15s">Switch lanes.<br>Jump. <em>Slide.</em></div><div class="v-sub rise" style="--d:.4s">Swipe on phones, arrow keys on laptops.</div></div>
+      </div></div>
+      <div class="vs"><div class="v-kick rise">STEP 3</div><div class="qcard rise" style="--d:.15s"><b>Graphics made of pixels in a grid are…</b><div class="qo"><span style="background:#ff6fae">Vector</span><span class="pickme" style="background:#ffd23f">Raster</span><span style="background:#5fc8ff">Linear</span></div></div><div class="plus">+100 PTS</div><div class="v-sub rise" style="--d:.3s">Run through the gate with the right answer.</div></div>
+      <div class="vs"><div class="v-kick rise">STEP 4</div><div class="v-big rise" style="--d:.1s">Grab cash. <em>Buy help.</em></div><div class="v-row"><span class="billv rise" style="--d:.3s;background:#f4a261">₱20</span><span class="billv rise" style="--d:.4s;background:#e63946">₱50</span><span class="billv rise" style="--d:.5s;background:#9b5de5">₱100</span><span class="billv rise" style="--d:.6s;background:#2a9d8f">₱200</span><span class="billv rise" style="--d:.7s;background:#d4a017">₱500</span><span class="billv rise" style="--d:.8s;background:#1e88e5">₱1000</span></div><div class="shopv"><div class="rise" style="--d:1.1s">Taho<small>Shield</small></div><div class="rise" style="--d:1.25s">Agimat<small>Revive</small></div><div class="rise" style="--d:1.4s">Horse<small>Ride</small></div><div class="rise" style="--d:1.55s">Jeepney<small>Invincible</small></div></div></div>
+      <div class="vs"><div class="v-kick rise">8 STOPS</div><div class="v-big rise" style="--d:.1s">Every stop gets <em>faster</em></div><div class="track rise" style="--d:.2s"><div class="fill"></div><div class="dots"><span style="--i:0">1</span><span style="--i:1">2</span><span style="--i:2">3</span><span style="--i:3">4</span><span style="--i:4">5</span><span style="--i:5">6</span><span style="--i:6">7</span><span class="last" style="--i:7">8</span></div></div><div class="v-sub rise" style="--d:.4s">Seven lessons, 92 questions, one Final Exam.</div></div>
+      <div class="vs"><div class="vlogo rise">RUTA</div><div class="v-big rise" style="--d:.2s;font-size:3.6cqw">Run. Answer. Pass.</div><div class="vbtn rise" style="--d:.45s">Play free in your browser</div></div>
+      <div class="bigplay"><span>▶</span>Watch overview</div>
+      <div class="ctrl"><button id="vPlay" aria-label="Play">▶</button><div class="bar" id="vBar"><i id="vProg"></i></div><span class="time" id="vTime">0:00 / 0:25</span></div>
+    </div>
+  </div>
+</section>
+
 <section class="light">
   <div class="wrap">
     <div class="head"><div class="label">HOW TO PLAY</div><h2>Three things to know</h2></div>
@@ -165,6 +257,22 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   const bills=[[20,'#f4a261'],[50,'#e63946'],[100,'#9b5de5'],[200,'#2a9d8f'],[500,'#d4a017'],[1000,'#1e88e5']];
   document.getElementById('bills').innerHTML=bills.map(([v,c])=>`<span class="bill" style="background:${c}">₱${v}</span>`).join('');
   const prices=[["Taho","Blocks one hit","₱1,000"],["Agimat","Revives you once","₱5,000"],["Horse ride","Runs through small obstacles","₱8,000"],["Jeepney ride","Invincible and collects all cash","₱20,000"]];
+  // overview player
+  const P=document.getElementById('player'), scenes=[...P.querySelectorAll('.vs')], D=[3.5,3.5,4,4,3.5,3.5,3];
+  const TOTAL=D.reduce((a,b)=>a+b,0), starts=D.map((d,i)=>D.slice(0,i).reduce((a,b)=>a+b,0));
+  const btn=document.getElementById('vPlay'), prog=document.getElementById('vProg'), time=document.getElementById('vTime');
+  let t=0, cur=-1, playing=false, last=0, started=false;
+  const fmt=s=>'0:'+String(Math.floor(s)).padStart(2,'0');
+  function setScene(i){ if(i===cur) return; scenes.forEach(s=>s.classList.remove('on')); void P.offsetWidth; scenes[i].classList.add('on'); cur=i; }
+  function draw(){ let i=starts.findLastIndex(s=>t>=s); setScene(Math.max(0,i)); prog.style.width=(t/TOTAL*100)+'%'; time.textContent=fmt(t)+' / '+fmt(TOTAL); }
+  function tick(now){ if(!playing) return; t+=Math.min(.1,(now-last)/1000); last=now; if(t>=TOTAL){ t=TOTAL-.001; draw(); pause(); return; } draw(); requestAnimationFrame(tick); }
+  function play(){ if(t>=TOTAL-.01){ t=0; cur=-1; } playing=started=true; P.classList.remove('paused'); btn.textContent='❚❚'; btn.setAttribute('aria-label','Pause'); last=performance.now(); requestAnimationFrame(tick); }
+  function pause(){ playing=false; P.classList.add('paused'); btn.textContent='▶'; btn.setAttribute('aria-label','Play'); }
+  P.addEventListener('click',e=>{ if(e.target.closest('.ctrl')&&e.target!==btn) return; playing?pause():play(); });
+  document.getElementById('vBar').addEventListener('click',e=>{ e.stopPropagation(); const r=e.currentTarget.getBoundingClientRect(); t=(e.clientX-r.left)/r.width*TOTAL; cur=-1; draw(); if(!playing) play(); });
+  draw();
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window)
+    new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting && !started) play(); else if(!e.isIntersecting && playing) pause(); }),{threshold:.6}).observe(P);
   document.getElementById('prices').innerHTML=prices.map(([a,d,p])=>`<li><span><b>${a}</b><small>${d}</small></span><span class="p">${p}</span></li>`).join('');
 }
 </script>
