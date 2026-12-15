@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>RUTA: Multimedia Run</title>
+<meta name="claude:search" content="A 3D lane-runner study game set on a Filipino street with jeepneys, tricycles, sari-sari stores and bahay kubo. You customize a blocky character, dodge obstacles by switching lanes, jumping and sliding, and run through colored answer gates to answer multimedia quiz questions. A reviewer turned into an endless-runner game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--y:#ffd23f;--r:#d62828;--n:#1d3557;--ink:#1a1a1a;--paper:#fffaf0;--mute:#5c5c5c;--g1:#ff6fae;--g2:#ffd23f;--g3:#5fc8ff;--sp:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block}
+.hide{display:none!important}
+h1,h2,h3{font-family:Bungee,Impact,sans-serif;font-weight:400;margin:0;line-height:1.1}
+h2{font-size:26px}h3{font-size:20px}
+p{margin:0}
+.ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:20;padding:var(--sp)}
+.dim{background:rgba(20,20,30,.55)}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--ink);padding:24px;max-width:600px;width:100%;max-height:calc(100vh - 32px);overflow:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:16px}
+.label{font-family:Bungee,Impact,sans-serif;font-size:12px;letter-spacing:.5px;color:var(--r)}
+.muted{color:var(--mute);font-size:14px}
+.btn{font-family:Bungee,Impact,sans-serif;font-size:15px;border:3px solid var(--ink);border-radius:12px;padding:10px 18px;min-height:44px;background:#fff;box-shadow:4px 4px 0 var(--ink);cursor:pointer;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn:focus-visible{outline:3px solid var(--n);outline-offset:3px}
+.btn.primary{background:var(--r);color:#fff}
+.btn.accent{background:var(--y)}
+.btn[disabled]{opacity:.4;cursor:default}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.center{justify-content:center}
+/* title */
+#title .stack{display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center}
+#title h1{font-size:clamp(64px,16vw,128px);color:var(--y);text-shadow:5px 5px 0 var(--ink)}
+#title .tag{font-family:Bungee;color:#fff;font-size:clamp(16px,4vw,22px);text-shadow:2px 2px 0 var(--ink)}
+#title .keys{color:#fff;font-weight:800;text-shadow:1px 1px 0 var(--ink);font-size:14px}
+/* customizer */
+#custom{justify-content:flex-end;align-items:stretch;padding:0;pointer-events:none}
+#custom .panel{pointer-events:auto;background:var(--paper);border-left:3px solid var(--ink);width:min(380px,100%);height:100%;overflow:auto;padding:24px;touch-action:pan-y;display:flex;flex-direction:column;gap:16px}
+.field{display:flex;flex-direction:column;gap:8px}
+.field>span{font-weight:900;font-size:14px}
+.sw{width:36px;height:36px;border-radius:50%;border:3px solid var(--ink);cursor:pointer}
+.sw.on{outline:3px solid var(--r);outline-offset:2px}
+.opt{border:3px solid var(--ink);border-radius:10px;padding:6px 10px;background:#fff;cursor:pointer;font-weight:800;font-size:14px}
+.opt.on{background:var(--n);color:#fff}
+input[type=text]{width:100%;font:inherit;font-weight:800;font-size:16px;padding:10px 12px;border:3px solid var(--ink);border-radius:10px;background:#fff}
+@media (max-width:700px){#custom{align-items:flex-end}#custom .panel{height:55%;width:100%;border-left:0;border-top:3px solid var(--ink);border-radius:16px 16px 0 0;padding:16px}}
+/* route + shop lists */
+.list{display:flex;flex-direction:column;gap:10px}
+.stop,.item{display:flex;gap:12px;align-items:center;border:3px solid var(--ink);border-radius:12px;padding:10px 12px;background:#fff;text-align:left;font:inherit;color:var(--ink);width:100%}
+.stop{cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.stop:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.num{width:40px;height:40px;border-radius:10px;border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;flex:none;font-family:Bungee;color:#fff}
+.stop b,.item b{display:block;font-size:15px}
+.stop small,.item small{display:block;color:var(--mute);font-size:13px;font-weight:700}
+.stop.lock{opacity:.45;cursor:not-allowed}
+.stars{margin-left:auto;white-space:nowrap;color:var(--r);letter-spacing:2px;font-size:15px}
+.stars i{font-style:normal;color:#ccc}
+.item .btn{margin-left:auto;padding:8px 12px;min-height:40px;font-size:13px}
+.price{font-family:Bungee;font-size:13px;color:var(--n)}
+/* lesson */
+.lesson{font-size:16px;line-height:1.55}
+.lesson b{color:var(--r)}
+.lesson ul{margin:8px 0 0;padding-left:20px}
+.prog{height:10px;border:2px solid var(--ink);border-radius:6px;overflow:hidden;background:#eee}
+.prog i{display:block;height:100%;background:var(--r)}
+/* hud */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+.pill{background:var(--paper);border:3px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);padding:6px 12px;font-weight:900;font-size:14px;display:flex;gap:10px;align-items:center}
+#hl{position:absolute;top:12px;left:12px}
+#hr{position:absolute;top:12px;right:12px;display:flex;gap:8px;align-items:center}
+#hearts{font-size:18px;letter-spacing:2px;color:var(--r)}
+#hearts i{font-style:normal;color:#c8c8c8}
+#pauseB{pointer-events:auto;min-height:36px;padding:4px 12px;font-size:13px;box-shadow:3px 3px 0 var(--ink)}
+#status{position:absolute;top:64px;right:12px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+#qbox{position:absolute;top:64px;left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));background:var(--paper);border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);padding:12px;display:flex;flex-direction:column;gap:10px}
+#qbox .q{text-align:center;font-weight:900;font-size:clamp(15px,3.8vw,18px);line-height:1.3}
+#qbox .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#qbox .o{display:flex;align-items:center;justify-content:center;text-align:center;border:3px solid var(--ink);border-radius:10px;padding:8px 6px;font-weight:900;font-size:clamp(12px,3vw,14px);line-height:1.2;min-height:44px}
+#qbox .meta{text-align:center;font-family:Bungee;font-size:11px;color:var(--mute)}
+#why{position:absolute;bottom:80px;left:50%;transform:translateX(-50%);width:min(520px,calc(100vw - 24px));text-align:center;justify-content:center;font-weight:800}
+#bossbar{position:absolute;top:64px;left:50%;transform:translateX(-50%);width:min(320px,70vw);display:flex;flex-direction:column;gap:6px;align-items:stretch}
+#hint{position:absolute;bottom:24%;left:50%;transform:translateX(-50%);font-family:Bungee;color:#fff;text-shadow:2px 2px 0 var(--ink);font-size:clamp(14px,3.6vw,20px);text-align:center;width:90vw}
+#pubar{position:absolute;bottom:12px;right:12px;display:flex;gap:8px;pointer-events:auto;align-items:center}
+#pubar .btn{padding:6px 10px;min-height:40px;font-size:12px;flex-direction:column;gap:0;line-height:1.15}
+#pubar .btn small{font-family:Nunito;font-weight:800;font-size:11px}
+#toasts{position:fixed;top:42%;left:50%;transform:translateX(-50%);z-index:40;pointer-events:none}
+.toast{font-family:Bungee;font-size:clamp(20px,5vw,30px);color:#fff;text-shadow:3px 3px 0 var(--ink);animation:pop 1.2s forwards;white-space:nowrap}
+.toast.bad{color:#ff7070}.toast.good{color:#7dff8a}.toast.gold{color:var(--y)}
+@keyframes pop{0%{transform:scale(.4);opacity:0}15%{transform:scale(1.1);opacity:1}25%{transform:scale(1)}75%{opacity:1}100%{transform:translateY(-30px);opacity:0}}
+.cert{text-align:center;border:3px solid var(--ink);padding:20px;border-radius:12px;background:var(--y);display:flex;flex-direction:column;gap:10px}
+@media (prefers-reduced-motion:reduce){.toast{animation-duration:.01s}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<div id="title" class="ov">
+  <div class="stack">
+    <h1>RUTA</h1>
+    <div class="tag">Run. Answer. Pass.</div>
+    <div class="row center">
+      <button class="btn primary" id="bPlay">Play</button>
+      <button class="btn" id="bDrip">Customize</button>
+      <a class="btn" href="index.html">Home</a>
+    </div>
+    <div class="keys">Arrow keys or swipe to switch lanes, jump and slide</div>
+  </div>
+</div>
+
+<div id="custom" class="ov hide">
+  <div class="panel">
+    <div><div class="label">YOUR RUNNER</div><h2>Customize</h2></div>
+    <label class="field"><span>Name</span><input type="text" id="cName" maxlength="16" value="Player"></label>
+    <div id="cOpts" style="display:flex;flex-direction:column;gap:16px"></div>
+    <div class="row">
+      <button class="btn" id="cRandom">Randomize</button>
+      <button class="btn primary" id="cDone">Done</button>
+    </div>
+  </div>
+</div>
+
+<div id="dialog" class="ov dim hide"><div class="card" id="dCard"></div></div>
+
+<div id="hud" class="hide">
+  <div id="hl"><div class="pill"><span id="hearts"></span><span id="stageT"></span></div></div>
+  <div id="hr">
+    <div class="pill"><span id="scoreT">0</span><span>₱<span id="coinT">0</span></span><span><span id="distT">0</span> m</span></div>
+    <button class="btn" id="pauseB">Pause</button>
+  </div>
+  <div id="status">
+    <div class="pill hide" id="shieldT">Shield on</div>
+    <div class="pill hide" id="rideT"></div>
+  </div>
+  <div id="qbox" class="hide"></div>
+  <div id="bossbar" class="hide"><div class="pill" style="justify-content:center;font-family:Bungee;font-size:12px">THE FINAL EXAM</div><div class="prog"><i id="bossHp" style="width:100%"></i></div></div>
+  <div id="why" class="pill hide"></div>
+  <div id="hint" class="hide"></div>
+  <div id="pubar"></div>
+</div>
+<div id="toasts"></div>
+
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+
+/* ========================= LESSON CONTENT (from the Multimedia PDF) =========================
+   lessons: [title, body]; quiz: q = question, o = options (first is correct), w = explanation */
+const STATIONS = [
+ { id:'elements', name:'Sari-Sari Store', topic:'Multimedia and its 5 elements', color:0xff7a59,
+   lessons:[
+    ["What is multimedia?", `<b>Multimedia</b> is the <b>integration of different forms of media</b> such as text, graphics, audio, video, animation and interactive content to <b>communicate information effectively</b>. It combines technology and creativity to create engaging digital experiences.`],
+    ["Text and images", `<b>1. Text</b> is the <b>foundation of communication</b>. It provides information, instructions and explanations (website content, e-books, news articles, captions and labels). It stays important because it <b>delivers precise information</b>.<br><br><b>2. Images / graphics</b> represent ideas visually. People process visuals <b>faster</b> than plain text (photographs, logos, charts, illustrations, icons).`],
+    ["Audio and video", `<b>3. Audio</b> is any sound in an application: voice recordings, background music, sound effects, podcasts. It adds <b>emotion, emphasis and engagement</b>. Navigation sounds give <b>user feedback</b> and improve usability.<br><br><b>4. Video</b> combines moving images and sound (tutorials, ads, educational videos, video conferencing). It is one of the most effective elements because it appeals to <b>both visual and auditory learners</b>.`],
+    ["Animation", `<b>5. Animation</b> creates the <b>illusion of movement</b> by displaying a <b>sequence of images</b>.<br>Types: <b>2D animation, 3D animation, motion graphics</b>.<br><br>It helps explain complex concepts, for example software simulations that show how a system works.`],
+    ["Multimedia in IT careers", `Multimedia applies directly to IT careers:<ul><li>Web development</li><li>Software development</li><li>Mobile development</li><li>Graphic design</li><li>Digital marketing</li><li>Game development</li></ul>Modern software needs multimedia to provide <b>better user experiences</b>.`],
+   ],
+   quiz:[
+    {q:"Which element is the foundation of communication and delivers precise information?",o:["Text","Video","Animation","Audio"],w:"Text is the foundation and delivers precise information."},
+    {q:"Animation creates the illusion of movement by…",o:["Displaying a sequence of images","Adding background music","Using only text","Zooming into a photo"],w:"A sequence of images creates the illusion of movement."},
+    {q:"Why is video one of the most effective multimedia elements?",o:["It appeals to visual and auditory learners","It has the smallest file size","It needs no sound","It is always 2D"],w:"Video reaches both visual and auditory learners."},
+    {q:"A tap sound when you press a button in an app mainly provides…",o:["User feedback and usability","Higher resolution","A storyboard","Visual texture"],w:"Navigation sounds give feedback and improve usability."},
+    {q:"Which is NOT one of the animation types in the lesson?",o:["Claymation","2D animation","3D animation","Motion graphics"],w:"The lesson lists 2D, 3D and motion graphics."},
+   ]},
+ { id:'types', name:'Jeepney Terminal', topic:'Types of multimedia', color:0xffb703,
+   lessons:[
+    ["Linear multimedia", `<b>Linear multimedia</b>: users view content in a <b>fixed sequence without interaction</b>.<br><br>Examples: <b>movies</b> and <b>video presentations</b>.`],
+    ["Non-linear multimedia", `<b>Non-linear multimedia</b>: users can <b>navigate and interact</b> with the content.<br><br>Examples: <b>websites</b>, <b>mobile apps</b> and <b>e-learning platforms</b>.`],
+   ],
+   quiz:[
+    {q:"Users view content in a fixed sequence without interaction. This is…",o:["Linear multimedia","Non-linear multimedia","Vector multimedia","Raster multimedia"],w:"Fixed sequence, no interaction: linear."},
+    {q:"Which is an example of linear multimedia?",o:["A movie","A website","A mobile app","An e-learning platform"],w:"A movie plays from start to end."},
+    {q:"An e-learning platform where you open any lesson you want is…",o:["Non-linear multimedia","Linear multimedia","A storyboard","A raster graphic"],w:"You navigate and interact: non-linear."},
+    {q:"A game where you choose your own path is…",o:["Non-linear","Linear","A BMP file","A Dutch angle"],w:"The player controls the path: non-linear."},
+   ]},
+ { id:'design', name:'Color Court', topic:'Elements of design', color:0x2ec4b6,
+   lessons:[
+    ["Elements are ingredients", `The elements of design are the <b>building blocks</b> of visual content, the <b>ingredients</b> of a design. Designers combine them the way a cook combines ingredients to make a dish.`],
+    ["Line, shape, form", `<b>Line</b>: a mark connecting two points. Horizontal, vertical, diagonal, curved, zigzag. Lines guide the eye, divide space, create structure and show movement.<br><br><b>Shape</b>: a <b>2D area enclosed</b> by lines. Used for symbols, icons, buttons and logos.<br><br><b>Form</b>: a <b>3D object</b> with height, width and <b>depth</b>. It adds realism and depth (VR, 3D).`],
+    ["Color: hue, value, saturation", `<b>Color</b> is the visual perception produced by <b>light</b>.<ul><li><b>Hue</b>: the pure color itself (red, blue, green).</li><li><b>Value</b>: how <b>light or dark</b> it is. Add <b>white for a tint</b>, add <b>black for a shade</b>.</li><li><b>Saturation</b>: intensity or purity. <b>High</b> is vivid, <b>low</b> is dull and grayish.</li></ul>Primary: red, blue, yellow. Secondary: green, orange, violet.`],
+    ["What colors communicate", `<ul><li><b>Red</b>: energy, urgency, danger (sale banners, warnings)</li><li><b>Orange</b>: enthusiasm (call-to-action buttons)</li><li><b>Yellow</b>: happiness, attention (highlights, alerts)</li><li><b>Green</b>: growth, success (success messages)</li><li><b>Blue</b>: trust, security (banks, social media)</li><li><b>Purple</b>: luxury, creativity (premium brands)</li><li><b>Pink</b>: care, playfulness (lifestyle apps)</li><li><b>Brown</b>: stability (coffee shops)</li><li><b>Black</b>: power, elegance (luxury, dark mode)</li><li><b>White</b>: simplicity (minimalist sites)</li><li><b>Gray</b>: neutrality (backgrounds, menus)</li></ul>`],
+    ["Texture, space, value", `<b>Texture</b>: surface quality. <b>Actual</b> texture can be felt (wood, fabric, stone). <b>Visual</b> texture only looks textured (digital backgrounds).<br><br><b>Space</b>: the area around, between or within elements. <b>Positive</b> space is occupied by objects; <b>negative</b> space is the empty area around them. It improves readability, focus and balance.<br><br><b>Value</b>: lightness and darkness. It creates contrast, emphasis and depth.`],
+   ],
+   quiz:[
+    {q:"Adding white to a color creates a…",o:["Tint","Shade","Hue","Texture"],w:"White makes a tint; black makes a shade."},
+    {q:"Which color component is the pure color itself?",o:["Hue","Value","Saturation","Contrast"],w:"Hue is the name of the color."},
+    {q:"A dusty, faded red has…",o:["Low saturation","High saturation","High hue","Positive space"],w:"Dull and muted means low saturation."},
+    {q:"An object with height, width and depth is called…",o:["Form","Shape","Line","Hue"],w:"Shape is 2D; form is 3D."},
+    {q:"The empty area around objects in a design is…",o:["Negative space","Positive space","Visual texture","Hierarchy"],w:"Negative space is empty; positive space is occupied."},
+    {q:"Which color is common for success messages?",o:["Green","Red","Black","Brown"],w:"Green suggests growth and success."},
+    {q:"A wood-grain background on a website is…",o:["Visual texture","Actual texture","Negative space","Saturation"],w:"You cannot touch it, so it is visual texture."},
+   ]},
+ { id:'principles', name:'Barangay Hall', topic:'Principles of design', color:0x4361ee,
+   lessons:[
+    ["Principles of design", `The <b>principles of design</b> are <b>guidelines</b> for <b>organizing the elements</b> so a design is attractive, balanced and easy to understand.`],
+    ["Balance, contrast, emphasis", `<b>Balance</b>: distribution of <b>visual weight</b>. <b>Symmetrical</b> means both sides look similar; <b>asymmetrical</b> means different objects create equal visual weight.<br><br><b>Contrast</b>: the difference between adjacent elements, so important information stands out (black text on white, a bright button on a dark background).<br><br><b>Emphasis</b>: the <b>focal point</b> that draws attention first (large headlines, bright buttons, featured products).`],
+    ["Hierarchy, repetition, alignment", `<b>Hierarchy</b>: arranges content <b>by importance</b>.<br><br><b>Repetition</b>: reusing the same font, button design and color palette. It builds <b>consistency</b>, stronger <b>branding</b> and <b>unity</b>.<br><br><b>Alignment</b>: arranging elements in an organized way. <b>Nothing should look randomly placed.</b>`],
+    ["Proximity and unity", `<b>Proximity</b>: placing <b>related items near each other</b>. It improves understanding and organizes information.<br><br><b>Unity</b>: all elements work together <b>harmoniously</b>. Matching colors, consistent fonts and an organized layout make a design feel complete and professional.`],
+   ],
+   quiz:[
+    {q:"Different objects arranged with equal visual weight is…",o:["Asymmetrical balance","Symmetrical balance","Repetition","Proximity"],w:"Different objects, equal weight: asymmetrical."},
+    {q:"A bright button on a dark background mainly shows…",o:["Contrast","Proximity","Unity","Alignment"],w:"The difference between adjacent elements is contrast."},
+    {q:"The focal point that grabs attention first is…",o:["Emphasis","Repetition","Negative space","Texture"],w:"Emphasis is the focal point."},
+    {q:"Using the same font, buttons and palette across an app is…",o:["Repetition","Hierarchy","Contrast","Balance"],w:"Repetition builds consistency and branding."},
+    {q:"Placing related menu items near each other is…",o:["Proximity","Emphasis","Alignment","Saturation"],w:"Related items close together: proximity."},
+    {q:"Nothing should look randomly placed. This describes…",o:["Alignment","Unity","Contrast","Form"],w:"Alignment is organized arrangement."},
+    {q:"Matching colors, consistent fonts and an organized layout create…",o:["Unity","Emphasis","Hierarchy","Proximity"],w:"Everything working together is unity."},
+   ]},
+ { id:'photo', name:'Photo Booth', topic:'Photo editing tools', color:0xf15bb5,
+   lessons:[
+    ["Photo editing", `<b>Photo editing</b> is <b>enhancing, correcting and modifying</b> digital images with software such as <b>Adobe Photoshop, Adobe Lightroom, GIMP and Canva</b>. It improves image quality, visual communication and presentation.`],
+    ["Selection, crop, move", `<b>Selection tools</b> (Marquee, Lasso, Magic Wand, Quick Selection) select parts of an image to isolate objects, edit only those areas or remove backgrounds.<br><br><b>Crop tool</b>: removes unwanted portions and improves composition, focus and framing.<br><br><b>Move tool</b>: repositions objects, layers or selections.`],
+    ["Brush, eraser, zoom, hand", `<b>Brush tool</b>: painting, coloring and retouching (digital painting, touch-ups, masking).<br><br><b>Eraser tool</b>: removes unwanted parts of an image.<br><br><b>Zoom tool</b>: magnifies details. <b>Hand tool</b>: moves around the workspace.`],
+   ],
+   quiz:[
+    {q:"Which tool removes unwanted portions to improve composition?",o:["Crop tool","Hand tool","Brush tool","Zoom tool"],w:"Crop focuses the subject and fixes framing."},
+    {q:"Marquee, Lasso and Magic Wand are all…",o:["Selection tools","Brush tools","Video transitions","Vector formats"],w:"They select parts of an image."},
+    {q:"Which tool is used for painting, touch-ups and masking?",o:["Brush tool","Move tool","Crop tool","Marquee tool"],w:"Brush paints, colors and retouches."},
+    {q:"The Hand tool is used to…",o:["Move around the workspace","Magnify details","Erase pixels","Select by color"],w:"Zoom magnifies; Hand moves the view."},
+    {q:"Which is NOT photo editing software from the lesson?",o:["Microsoft Excel","GIMP","Canva","Adobe Lightroom"],w:"Excel is a spreadsheet program."},
+   ]},
+ { id:'graphics', name:'Computer Shop', topic:'Vector and raster graphics', color:0x9b5de5,
+   lessons:[
+    ["Computer graphics", `<b>Computer graphics</b> is the field focused on <b>creating, storing, manipulating and rendering</b> visual content with computers.<br><br>Used in web design, video games, mobile apps, animation and film, advertising, logos and posters, <b>VR and AR</b>, and scientific visualization.`],
+    ["Vector graphics", `<b>Vector</b> graphics use <b>mathematical formulas</b>, points, lines, curves and shapes.<ul><li><b>Resolution-independent</b>: scale without losing quality</li><li>Small files for simple designs</li><li>Best for <b>logos, icons, illustrations</b></li></ul>Not suited to detailed photos.<br><br>Formats: <b>SVG</b> (XML-based, for the web), <b>AI</b> (Adobe Illustrator), <b>EPS</b> (high-quality printing such as tarpaulins and billboards), <b>PDF</b> (keeps formatting across devices).`],
+    ["Raster graphics", `<b>Raster</b> graphics are tiny squares called <b>pixels</b> in a grid.<ul><li><b>Resolution-dependent</b>: quality drops when enlarged</li><li>Best for <b>photos</b> and complex color</li></ul>Formats:<ul><li><b>JPEG/JPG</b>: compressed, great for photos, may lose quality</li><li><b>PNG</b>: supports <b>transparent backgrounds</b></li><li><b>GIF</b>: simple animations, <b>256 colors</b></li><li><b>BMP</b>: Microsoft, little or no compression, large files</li><li><b>TIFF</b>: high quality, for printing and publishing</li></ul>`],
+   ],
+   quiz:[
+    {q:"Graphics made of pixels in a grid are…",o:["Raster","Vector","Linear","Form"],w:"Pixels mean raster."},
+    {q:"Which type can be scaled without losing quality?",o:["Vector","Raster","JPEG","BMP"],w:"Vector is resolution-independent."},
+    {q:"Best raster format for a logo with a transparent background?",o:["PNG","JPEG","BMP","TIFF"],w:"PNG supports transparency."},
+    {q:"Simple animations limited to 256 colors are usually…",o:["GIF","SVG","EPS","AI"],w:"GIF supports simple animation and 256 colors."},
+    {q:"Which is an XML-based vector format for websites?",o:["SVG","JPG","GIF","BMP"],w:"SVG means Scalable Vector Graphics."},
+    {q:"A vector format made for high-quality printing like billboards?",o:["EPS","PNG","GIF","JPEG"],w:"EPS is Encapsulated PostScript, made for print."},
+    {q:"The native file format of Adobe Illustrator is…",o:["AI","PSD","TIFF","BMP"],w:"AI is Adobe Illustrator Artwork."},
+   ]},
+ { id:'video', name:'Video Studio', topic:'Video editing and storyboarding', color:0xe63946,
+   lessons:[
+    ["What is video editing?", `<b>Video editing</b> is <b>arranging, modifying and combining</b> clips, images, audio and text into a complete video. The editor decides what viewers see, <b>when</b>, for <b>how long</b>, what they <b>hear</b>, how scenes <b>transition</b> and what is <b>emphasized</b>.<br><br>Raw footage → editing → final video.`],
+    ["The workflow", `<b>1. Pre-production</b>: planning before recording. Topic, script, <b>storyboard</b>, locations, shots, equipment.<br><br><b>2. Production</b>: the <b>recording</b> stage. Video, dialogue, extra footage, audio.<br><br><b>3. Post-production</b>: where <b>editing</b> happens. Import, cut, trim, arrange, transitions, effects, titles, music, <b>export</b>.<br><br>Pipeline: <b>Idea → Script → Storyboard → Recording → Editing → Final video</b>.`],
+    ["Storyboarding", `A <b>storyboard</b> is a <b>visual plan</b> of how a video moves from one shot to the next. It helps organize ideas, plan scenes, shots and dialogue, list locations and props, <b>save recording time</b> and keep a logical sequence.<br><br><b>Parts:</b> scene/shot number, sketch (stick figures are fine), shot description, camera shot, dialogue/audio, and <b>duration</b>.`],
+    ["Camera shots", `<ul><li><b>Wide / long shot</b>: full subject and environment, establishes location and scale</li><li><b>Medium shot</b>: waist up, balances dialogue and body language</li><li><b>Close-up</b>: tight on a face or object for emotion and detail</li><li><b>Extreme close-up</b>: one specific feature, like the eyes</li><li><b>Over-the-shoulder</b>: from behind another person during conversation</li></ul>`],
+    ["Camera angles", `<ul><li><b>Eye-level</b>: neutral and natural</li><li><b>Low angle</b>: looks up, the subject seems <b>powerful or heroic</b></li><li><b>High angle</b>: looks down, the subject seems <b>small or weak</b></li><li><b>Bird's-eye view</b>: straight down from above, like a map</li><li><b>Dutch angle</b>: tilted, creates <b>unease and tension</b></li></ul>`],
+   ],
+   quiz:[
+    {q:"Writing the script and making the storyboard happen in…",o:["Pre-production","Production","Post-production","Exporting"],w:"Planning before recording is pre-production."},
+    {q:"Cutting, trimming, transitions and exporting happen in…",o:["Post-production","Pre-production","Production","Storyboarding"],w:"Editing is post-production."},
+    {q:"A shot that frames someone from the waist up is a…",o:["Medium shot","Wide shot","Extreme close-up","Bird's-eye view"],w:"Waist up is a medium shot."},
+    {q:"To make a hero look powerful, use a…",o:["Low angle","High angle","Dutch angle","Eye-level angle"],w:"Looking up makes the subject powerful."},
+    {q:"A tilted camera that creates unease is a…",o:["Dutch angle","Bird's-eye view","Medium shot","Over-the-shoulder"],w:"A Dutch angle is tilted."},
+    {q:"Which is a part of a storyboard?",o:["Duration","Saturation","Lasso tool","Proximity"],w:"Shot number, sketch, description, camera shot, audio, duration."},
+    {q:"The correct order of the pipeline is…",o:["Idea, script, storyboard, recording, editing","Recording, idea, script, editing, storyboard","Script, editing, idea, recording, storyboard","Storyboard, editing, recording, script, idea"],w:"Idea, script, storyboard, recording, editing, final video."},
+   ]},
+];
+const GOOD = ["Correct!","Nice!","Got it!","Well done!","That's right!"];
+const BAD = ["Wrong answer","Not quite","Missed it"];
+const TARPS = ["CONGRATULATIONS GRADUATE","HAPPY FIESTA","WELCOME TO BARANGAY 7","NO LOITERING","FINALS WEEK"];
+
+/* ========================= SAVE ========================= */
+const DEF_LOOK = {skin:'#e0ac69',hair:'short',hairColor:'#222222',shirt:'#ffd23f',pants:'#1d3557',hat:'none',glasses:'none',shoes:'#ffffff'};
+let save = { name:'Player', look:{...DEF_LOOK}, made:false, unlocked:0, stars:{}, score:0, cash:0, inv:{}, won:false };
+try { const s = JSON.parse(localStorage.getItem('ruta-save')); if (s) save = {...save, ...s, look:{...DEF_LOOK, ...s.look}, inv:{...(s.inv||{})}}; } catch(e){}
+const persist = () => { try{ localStorage.setItem('ruta-save', JSON.stringify(save)); }catch(e){} };
+
+/* ========================= AUDIO ========================= */
+let actx=null;
+function beep(f=440,d=.12,type='square',v=.06,slide=0){
+  try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(), g=actx.createGain(), t=actx.currentTime;
+    o.type=type; o.frequency.setValueAtTime(f,t); if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);
+    g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g).connect(actx.destination); o.start(t); o.stop(t+d);
+  }catch(e){}
+}
+const sfx = {
+  good(){ beep(660,.1); setTimeout(()=>beep(880,.1),90); setTimeout(()=>beep(1320,.18),180); },
+  bad(){ beep(200,.35,'sawtooth',.06,-120); },
+  coin(){ beep(1319,.06,'square',.03); },
+  click(){ beep(520,.05,'triangle',.05); },
+  honk(){ beep(330,.2,'sawtooth',.05); setTimeout(()=>beep(330,.2,'sawtooth',.05),230); },
+  jump(){ beep(300,.12,'triangle',.05,300); },
+  slide(){ beep(400,.15,'triangle',.04,-250); },
+  boss(){ beep(110,.5,'sawtooth',.07,-50); },
+};
+
+/* ========================= RENDERER ========================= */
+const isMobile = matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad/i.test(navigator.userAgent);
+const renderer = new THREE.WebGLRenderer({antialias:!isMobile, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile?1.25:1.75));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = !isMobile;
+document.getElementById('app').appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const SKY = 0xffc999;
+scene.background = new THREE.Color(SKY);
+scene.fog = new THREE.Fog(SKY, 45, 150);
+const camera = new THREE.PerspectiveCamera(62, innerWidth/innerHeight, .1, 220);
+scene.add(new THREE.HemisphereLight(0xfff4e0, 0x7a6a5a, 1.1));
+const sun = new THREE.DirectionalLight(0xffe2b0, 1.5);
+sun.position.set(-12,25,8); sun.castShadow = true; sun.shadow.mapSize.set(1024,1024);
+Object.assign(sun.shadow.camera,{left:-15,right:15,top:20,bottom:-20,near:1,far:70});
+sun.target.position.set(0,0,-8); scene.add(sun, sun.target);
+
+const matCache={}, geoCache={};
+function M(color, extra={}){ const k=color+JSON.stringify(extra); return matCache[k] ||= new THREE.MeshStandardMaterial({color, flatShading:true, roughness:.85, ...extra}); }
+const G = (k, fn) => geoCache[k] ||= fn();
+const Box = (w,h,d) => G(`b${w},${h},${d}`, ()=>new THREE.BoxGeometry(w,h,d));
+const Cyl = (a,b,h,s=8) => G(`c${a},${b},${h},${s}`, ()=>new THREE.CylinderGeometry(a,b,h,s));
+function mesh(geo, color, x=0,y=0,z=0, parent=scene, extra){
+  const m = new THREE.Mesh(geo, typeof color==='object' && color.isMaterial ? color : M(color, extra));
+  m.position.set(x,y,z); m.castShadow = !isMobile; m.receiveShadow = !isMobile; parent.add(m); return m;
+}
+const texCache = {};
+function textTex(text, bg='#222', fg='#ffd23f', w=512, h=128){
+  const k=text+bg+fg+w+h; if (texCache[k]) return texCache[k];
+  const c=document.createElement('canvas'); c.width=w; c.height=h; const x=c.getContext('2d');
+  x.fillStyle=bg; x.fillRect(0,0,w,h); x.strokeStyle=fg; x.lineWidth=8; x.strokeRect(6,6,w-12,h-12);
+  let size=h*.5; x.font=`900 ${size}px Bungee, Impact, sans-serif`;
+  while (x.measureText(text).width > w-40 && size>14){ size-=2; x.font=`900 ${size}px Bungee, Impact, sans-serif`; }
+  x.fillStyle=fg; x.textAlign='center'; x.textBaseline='middle'; x.fillText(text,w/2,h/2+2);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return texCache[k]=t;
+}
+function sign(text, w, h, bg, fg, parent, x,y,z){
+  const m=new THREE.Mesh(G(`p${w},${h}`,()=>new THREE.PlaneGeometry(w,h)), new THREE.MeshBasicMaterial({map:textTex(text,bg,fg,512,Math.round(512*h/w))}));
+  m.position.set(x,y,z); parent.add(m); return m;
+}
+let seed=11; const rnd=()=> (seed=(seed*16807)%2147483647)/2147483647;
+const pickR = a => a[(rnd()*a.length)|0];
+const pick = a => a[(Math.random()*a.length)|0];
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
+const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ========================= CHARACTER ========================= */
+function buildChar(L){
+  const g = new THREE.Group();
+  const skin=M(L.skin), shirt=M(L.shirt), pants=M(L.pants), hairM=M(L.hairColor), dark=M('#1b1b1b');
+  const part=(geo,mat,x,y,z,p=g)=>mesh(geo,mat,x,y,z,p);
+  const legL=new THREE.Group(), legR=new THREE.Group(); legL.position.set(-.22,1,0); legR.position.set(.22,1,0); g.add(legL,legR);
+  for (const leg of [legL,legR]){ part(Box(.34,.9,.36),pants,0,-.45,0,leg); part(Box(.38,.18,.5),M(L.shoes||'#fff'),0,-.92,.06,leg); }
+  part(Box(.9,1,.5),shirt,0,1.5,0);
+  part(Box(.92,.14,.52),pants,0,1.05,0);
+  const armL=new THREE.Group(), armR=new THREE.Group(); armL.position.set(-.6,1.95,0); armR.position.set(.6,1.95,0); g.add(armL,armR);
+  for (const arm of [armL,armR]){ part(Box(.26,.5,.3),shirt,0,-.22,0,arm); part(Box(.22,.45,.26),skin,0,-.68,0,arm); }
+  const head=new THREE.Group(); head.position.y=2.45; g.add(head);
+  part(Box(.78,.76,.72),skin,0,0,0,head);
+  for (const sx of [-.17,.17]) part(Box(.1,.14,.04),dark,sx,.02,.37,head);
+  part(Box(.2,.05,.04),dark,0,-.18,.37,head);
+  for (const sx of [-.27,.27]) part(Box(.12,.07,.03),M('#ff8fa8'),sx,-.1,.365,head);
+  const h=L.hair;
+  if (h==='short'){ part(Box(.84,.2,.78),hairM,0,.42,0,head); part(Box(.84,.5,.12),hairM,0,.15,-.36,head); part(Box(.84,.12,.1),hairM,0,.3,.34,head); }
+  if (h==='spiky'){ part(Box(.82,.16,.76),hairM,0,.42,0,head); for(let i=0;i<5;i++){ const c=part(G('spike',()=>new THREE.ConeGeometry(.14,.42,4)),hairM,-.3+i*.15,.65,(i%2)*.15-.08,head); c.rotation.z=(i-2)*.15; } }
+  if (h==='long'){ part(Box(.86,.2,.8),hairM,0,.42,0,head); part(Box(.88,1.05,.16),hairM,0,-.1,-.36,head); for(const sx of[-.42,.42]) part(Box(.1,.8,.6),hairM,sx,0,-.05,head); }
+  if (h==='bun'){ part(Box(.84,.2,.78),hairM,0,.42,0,head); part(G('bun',()=>new THREE.SphereGeometry(.24,8,6)),hairM,0,.62,-.2,head); }
+  if (h==='mullet'){ part(Box(.84,.22,.78),hairM,0,.42,0,head); part(Box(.8,.8,.14),hairM,0,-.15,-.38,head); }
+  const hat=L.hat, gold=M('#ffd700',{metalness:.6,roughness:.3});
+  if (hat==='cap'){ part(Cyl(.44,.44,.25,10),M('#d62828'),0,.5,0,head); part(Box(.7,.05,.4),M('#d62828'),0,.4,.45,head); }
+  if (hat==='salakot'){ part(G('salakot',()=>new THREE.ConeGeometry(.7,.4,10)),M("#d9b26f"),0,.55,0,head); }
+  if (hat==='crown'){ part(Cyl(.38,.38,.2,8),gold,0,.5,0,head); for(let i=0;i<6;i++){ const a=i/6*Math.PI*2; part(G('crownSpike',()=>new THREE.ConeGeometry(.08,.22,4)),gold,Math.sin(a)*.34,.7,Math.cos(a)*.34,head);} }
+  if (hat==='beanie'){ part(G('beanie',()=>new THREE.SphereGeometry(.45,10,6,0,Math.PI*2,0,Math.PI/2)),M('#2ec4b6'),0,.32,0,head); }
+  if (hat==='hardhat'){ part(G('beanie',()=>new THREE.SphereGeometry(.45,10,6,0,Math.PI*2,0,Math.PI/2)),M('#ffb703'),0,.32,0,head); part(Cyl(.55,.55,.05,10),M('#ffb703'),0,.33,0,head); }
+  if (L.glasses==='shades'){ part(Box(.7,.16,.04),dark,0,.04,.39,head); }
+  if (L.glasses==='round'){ for(const sx of[-.17,.17]) part(G('lens',()=>new THREE.TorusGeometry(.11,.025,4,10)),dark,sx,.03,.39,head); part(Box(.12,.03,.03),dark,0,.05,.39,head); }
+  g.userData = {legL,legR,armL,armR,head};
+  return g;
+}
+function animChar(c, phase, moving, t){
+  const u=c.userData, s = moving ? Math.sin(phase) : 0;
+  u.legL.rotation.x = s*.7; u.legR.rotation.x = -s*.7;
+  u.armL.rotation.x = -s*.7; u.armR.rotation.x = s*.7;
+  u.head.rotation.y = moving ? 0 : Math.sin(t*.8)*.15;
+}
+
+/* ========================= STATIC STREET ========================= */
+const LANES=[-2.6,0,2.6];
+mesh(new THREE.PlaneGeometry(300,400).rotateX(-Math.PI/2), 0x9cc46b, 0,-.03,-120).castShadow=false;
+mesh(new THREE.PlaneGeometry(9,400).rotateX(-Math.PI/2), 0x4a4e55, 0,0,-120).castShadow=false;
+for (const s of [-1,1]){ mesh(new THREE.BoxGeometry(3,.25,400), 0xcfc7bb, s*6,.12,-120).castShadow=false; mesh(new THREE.BoxGeometry(.25,.3,400),0xffd23f,s*4.55,.15,-120).castShadow=false; }
+mesh(new THREE.BoxGeometry(4,1,400),0xb9b4ab,-16,9,-120).castShadow=false;
+const train = new THREE.Group(); scene.add(train);
+for (let i=0;i<3;i++){ mesh(Box(3.2,2.6,10),0xf1f1f1,0,11,-i*10.4,train); mesh(Box(3.25,.5,10),0x1e88e5,0,10.6,-i*10.4,train); mesh(Box(3.25,.8,9),0x223344,0,11.5,-i*10.4,train); }
+train.position.set(-16,0,-300);
+
+/* ========================= BUILDINGS ========================= */
+const PASTEL=[0xffb3c7,0xa0e7e5,0xfdfd96,0xb4f8c8,0xffcf9e,0xcdb4ff,0xf6f1e9,0xbde0fe];
+function sariSari(){ const g=new THREE.Group(), w=4.6;
+  mesh(Box(w,3,4),pickR(PASTEL),0,1.5,0,g); mesh(Box(w*.75,1.5,.05),0x2a2a2a,0,1.65,2.01,g);
+  mesh(Box(w*.8,.9,.5),0x8b5a2b,0,.45,2.2,g);
+  for(let i=0;i<7;i++) mesh(Box(.06,1.5,.06),0x555555,-w*.36+i*w*.12,1.65,2.3,g);
+  const aw=mesh(Box(w+.4,.12,1.5),pickR([0xd62828,0x1e88e5,0x2a9d8f]),0,2.75,2.65,g); aw.rotation.x=.35;
+  sign('SARI-SARI STORE',w*.9,.6,'#d62828','#fff',g,0,3.35,2.02);
+  return {g,w}; }
+function apartment(){ const g=new THREE.Group(), w=5.4, h=6+rnd()*4|0;
+  mesh(Box(w,h,5),pickR(PASTEL),0,h/2,0,g);
+  for(let r=0;r<Math.floor(h/2.2);r++) for(const c of[-1.5,0,1.5]) mesh(Box(.9,1,.05),0x2a3d55,c,1.6+r*2.2,2.52,g);
+  mesh(Cyl(.7,.7,1.2,8),0x1e88e5,1.4,h+.6,0,g);
+  mesh(Box(w,.04,.04),0x333333,0,3.4,2.9,g);
+  for(let i=0;i<6;i++) mesh(Box(.5,.6,.03),pickR([0xff6fae,0xffffff,0x5fc8ff,0xffd23f,0x6ee07a]),-2.2+i*.85,3.05,2.9,g);
+  return {g,w}; }
+function bahayKubo(){ const g=new THREE.Group(), w=4.2;
+  for(const [x,z] of [[-1.5,-1.5],[1.5,-1.5],[-1.5,1.5],[1.5,1.5]]) mesh(Cyl(.12,.12,1.3,5),0x8b5a2b,x,.65,z,g);
+  mesh(Box(3.6,.2,3.6),0xb08850,0,1.35,0,g); mesh(Box(3.4,1.8,3.4),0xd9b26f,0,2.35,0,g);
+  mesh(Box(1,.8,.05),0x3a2a1a,0,2.5,1.72,g);
+  const r=mesh(G('kuboRoof',()=>new THREE.ConeGeometry(3.4,2.6,4)),0x9c7a3c,0,4.5,0,g); r.rotation.y=Math.PI/4;
+  return {g,w}; }
+function carinderia(){ const g=new THREE.Group(), w=5;
+  mesh(Box(w,3.2,4),0xfff3d6,0,1.6,0,g); mesh(Box(w*.8,1.6,.05),0x3a2a1a,0,1.6,2.01,g);
+  sign('CARINDERIA',w*.8,.7,'#2a9d8f','#fff',g,0,3.6,2.02);
+  mesh(Box(1.6,.08,.9),0xd62828,0,.8,3,g); mesh(Cyl(.06,.06,.8,5),0x555555,0,.4,3,g);
+  return {g,w}; }
+function school(){ const g=new THREE.Group(), w=8;
+  mesh(Box(w,5,4.5),0xf6e7b4,0,2.5,0,g); mesh(Box(w+.2,.5,4.7),0x2d6a4f,0,5.1,0,g);
+  for(const r of[1.4,3.4]) for(let c=-3;c<=3;c+=1.5) mesh(Box(.9,1,.05),0x2a3d55,c,r,2.27,g);
+  sign('BARANGAY HIGH SCHOOL',w*.9,.7,'#2d6a4f','#ffd23f',g,0,4.5,2.28);
+  return {g,w}; }
+const BUILDERS=[sariSari,apartment,apartment,bahayKubo,bahayKubo,carinderia,school];
+function palm(g,x,z){ mesh(Cyl(.18,.28,5,6),0x9c6b3c,x,2.5,z,g); for(let i=0;i<6;i++){ const l=mesh(Box(.45,.08,2.6),0x2f9e44,x,5,z,g); l.rotation.y=i/6*Math.PI*2; l.rotation.x=.35; l.translateZ(1.2);} }
+function hoop(g,x,z,s){ mesh(Cyl(.1,.1,3.6,5),0x666666,x,1.8,z,g); mesh(Box(.1,1,1.4),0xffffff,x-s*.2,3.7,z,g); mesh(G('rim',()=>new THREE.TorusGeometry(.35,.04,5,10).rotateX(Math.PI/2)),0xff5a1f,x-s*.6,3.3,z,g); }
+
+const CL=36, NCH=7, chunks=[];
+for (let i=0;i<NCH;i++){
+  const g=new THREE.Group(); scene.add(g);
+  for (const x of[-1.3,1.3]) for (const z of[-12,0,12]) mesh(Box(.15,.02,3),0xffffff,x,.02,z,g).castShadow=false;
+  for (const s of[-1,1]){
+    let z=-CL/2+3;
+    while (z<CL/2-3){ const {g:b,w}=pickR(BUILDERS)(); if (z+w>CL/2) break; b.position.set(s*10.3,0,z+w/2); b.rotation.y=s<0?Math.PI/2:-Math.PI/2; g.add(b); z+=w+.6+rnd()*1.5; }
+    mesh(Cyl(.15,.18,7.5,6),0x8a8a8a,s*5.3,3.75,CL/2,g); mesh(Box(1.6,.12,.12),0x6b4a2b,s*5.3,7,CL/2,g);
+    for (let k=0;k<2;k++){ const y0=6.9-k*.3, sag=.8+rnd()*1.2;
+      const curve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(s*5.3,y0,CL/2), new THREE.Vector3(s*5.3,y0-sag*2,0), new THREE.Vector3(s*5.3,y0,-CL/2));
+      g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(12)), new THREE.LineBasicMaterial({color:0x111111}))); }
+    const pz=(rnd()-.5)*CL*.7, r=rnd();
+    if (r<.4) palm(g,s*6.6,pz); else if (r<.6) hoop(g,s*6.8,pz,s);
+  }
+  mesh(Box(1.3,8.5,1.3),0xa8a39a,-16,4.25,0,g);
+  if (i%3===0){ const cols=[0xd62828,0xffd23f,0x1d3557,0xffffff];
+    for (let k=0;k<14;k++){ const x=-5+k*(10/13), y=6.2-Math.sin(k/13*Math.PI)*1.1; mesh(G('flag',()=>{const b=new THREE.BufferGeometry(); b.setAttribute('position',new THREE.Float32BufferAttribute([-.3,0,0,.3,0,0,0,-.6,0],3)); b.computeVertexNormals(); return b;}), new THREE.MeshBasicMaterial({color:cols[k%4],side:THREE.DoubleSide}), x,y,-8,g); } }
+  g.position.z = -i*CL + CL;
+  chunks.push(g);
+}
+
+/* ========================= OBSTACLES ========================= */
+function mkBarrier(){ const g=new THREE.Group();
+  for(const x of[-.95,.95]) mesh(Box(.12,1.1,.12),0xffffff,x,.55,0,g);
+  for(let i=0;i<5;i++) mesh(Box(.4,.32,.14),i%2?0xffffff:0xff7b00,-.8+i*.4,.85,0,g);
+  sign('ROAD WORK',1.9,.35,'#ff7b00','#fff',g,0,.35,.08);
+  return g; }
+function mkDog(){ const g=new THREE.Group(), c=0xb07a3c;
+  mesh(Box(.5,.5,1),c,0,.6,0,g); mesh(Box(.45,.45,.5),c,0,.95,.6,g); mesh(Box(.2,.15,.2),0x222222,0,.9,.9,g);
+  for(const x of[-.18,.18]){ mesh(Box(.1,.18,.12),c,x,1.25,.5,g); for(const z of[-.35,.35]) mesh(Box(.14,.4,.14),c,x,.2,z,g); }
+  const tail=mesh(Box(.08,.08,.4),c,0,.85,-.6,g); tail.rotation.x=-.6; return g; }
+function mkTarp(){ const g=new THREE.Group();
+  for(const x of[-1.25,1.25]) mesh(Box(.12,3.3,.12),0x8b5a2b,x,1.65,0,g);
+  sign(pick(TARPS),2.5,1.05,pick(['#d62828','#1d3557','#2a9d8f','#9b5de5']),'#fff',g,0,2.2,.02).material.side=THREE.DoubleSide;
+  return g; }
+function mkJeep(){ const g=new THREE.Group(), body=pick([0xd62828,0x1e88e5,0x2a9d8f,0x9b5de5,0xff7b00]);
+  mesh(Box(2,1.5,4.6),body,0,1.35,.3,g); mesh(Box(2.1,.18,5.2),0xc0c0c0,0,2.2,.4,g,{metalness:.6,roughness:.3});
+  mesh(Box(2.02,.5,4.62),0x1d3557,0,1.75,.3,g); mesh(Box(1.8,1,1.4),0xffd166,0,1.1,-2.6,g);
+  mesh(Box(1.8,1,.1),0x1d3557,0,1.85,-1.95,g);
+  mesh(Box(1.4,.6,.1),0xc0c0c0,0,1.1,-3.31,g,{metalness:.7,roughness:.2});
+  for(const x of[-.6,.6]) mesh(Box(.3,.2,.05),0xffffaa,x,1.45,-3.33,g,{emissive:0xffff66});
+  mesh(Box(.15,.4,.5),0xc0c0c0,0,1.9,-3.1,g,{metalness:.7,roughness:.2});
+  for(const [x,z] of[[-1,-2.3],[1,-2.3],[-1,1.8],[1,1.8]]) mesh(G('wheel',()=>new THREE.CylinderGeometry(.45,.45,.3,10).rotateZ(Math.PI/2)),0x222222,x,.45,z,g);
+  const s=sign(pick(['CUBAO - QUIAPO','BACLARAN - LAWTON','FINALS EXPRESS']),1.9,.4,'#ffd166','#d62828',g,0,2.6,-1.9); s.rotation.y=Math.PI;
+  const outer=new THREE.Group(); g.rotation.y=Math.PI; outer.add(g); return outer; }
+function mkTrike(){ const g=new THREE.Group(), c=pick([0xd62828,0x1e88e5,0xffd23f,0x2a9d8f]);
+  mesh(Box(.4,.8,1.6),0x333333,-.5,.8,0,g); mesh(Box(1.3,1.3,1.6),c,.45,1.05,0,g); mesh(Box(1.5,.12,1.9),0x222222,.4,1.95,0,g);
+  mesh(Box(1.2,.6,.05),0x223344,.45,1.3,-.81,g);
+  for(const [x,z] of[[-.5,-.7],[-.5,.7],[1,.3]]) mesh(G('twheel',()=>new THREE.CylinderGeometry(.32,.32,.2,10).rotateZ(Math.PI/2)),0x222222,x,.32,z,g);
+  const d=buildChar({skin:'#8d5524',hair:'short',hairColor:'#111',shirt:'#ffffff',pants:'#333',hat:'cap',glasses:'shades',shoes:'#222'}); d.scale.setScalar(.7); d.position.set(-.5,.6,.1); g.add(d);
+  return g; }
+function mkBomb(){ const g=new THREE.Group(); mesh(G('bomb',()=>new THREE.IcosahedronGeometry(.6,0)),M('#d62828',{emissive:0x550000}),0,.7,0,g); return g; }
+const OB = { // low = jump, high = slide, block = switch lanes
+  barrier:{make:mkBarrier,kind:'low',len:.5,extra:0},
+  dog:{make:mkDog,kind:'low',len:1.1,extra:2},
+  tarp:{make:mkTarp,kind:'high',len:.4,extra:0},
+  jeep:{make:mkJeep,kind:'block',len:6.2,extra:7},
+  trike:{make:mkTrike,kind:'block',len:2.2,extra:4},
+  bomb:{make:mkBomb,kind:'low',len:1.2,extra:10},
+};
+const pool=[], active=[];
+function spawnOb(type,lane,z){
+  let o = pool.find(p=>!p.on && p.type===type);
+  if (!o){ o={type, g:OB[type].make(), ...OB[type]}; pool.push(o); scene.add(o.g); }
+  o.on=true; o.hit=false; o.lane=lane; o.g.visible=true; o.g.position.set(LANES[lane],0,z); active.push(o); return o;
+}
+
+/* ========================= CASH ========================= */
+const BILLS=[[20,'#f4a261',40],[50,'#e63946',25],[100,'#9b5de5',15],[200,'#2a9d8f',10],[500,'#d4a017',7],[1000,'#1e88e5',3]];
+const billGeo=new THREE.PlaneGeometry(1.1,.55);
+const billMats={}; for (const [v,col] of BILLS) billMats[v]=new THREE.MeshBasicMaterial({map:textTex('₱'+v,col,'#fff',256,128),side:THREE.DoubleSide});
+function rollBill(){ let r=Math.random()*100; for (const [v,,w] of BILLS){ if((r-=w)<0) return v; } return 20; }
+const cashPool=[], cash=[];
+function spawnCash(lane,z,y=1,val=20){ let c=cashPool.pop(); if(!c){ c=new THREE.Mesh(billGeo,billMats[20]); scene.add(c);} c.material=billMats[val]; c.userData.val=val; c.visible=true; c.position.set(LANES[lane],y,z); cash.push(c); }
+
+/* ========================= ANSWER GATES ========================= */
+const GATE_COLS=['#ff6fae','#ffd23f','#5fc8ff'];
+const gate=new THREE.Group(); scene.add(gate); gate.visible=false;
+const gateCanvases=[], gateTex=[];
+for (let i=0;i<3;i++){
+  const x=LANES[i];
+  for(const dx of[-1.2,1.2]) mesh(Box(.18,4.6,.18),0x222222,x+dx,2.3,0,gate);
+  const c=document.createElement('canvas'); c.width=512; c.height=320; gateCanvases.push(c);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; gateTex.push(t);
+  const p=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.5),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide})); p.position.set(x,3.8,0); gate.add(p);
+  const glow=new THREE.Mesh(new THREE.PlaneGeometry(2.3,3),new THREE.MeshBasicMaterial({color:GATE_COLS[i],transparent:true,opacity:.18,side:THREE.DoubleSide,depthWrite:false})); glow.position.set(x,1.5,0); gate.add(glow);
+}
+function drawGate(i, text){
+  const c=gateCanvases[i], x=c.getContext('2d'); x.fillStyle=GATE_COLS[i]; x.fillRect(0,0,512,320); x.strokeStyle='#1a1a1a'; x.lineWidth=14; x.strokeRect(7,7,498,306);
+  x.fillStyle='#1a1a1a'; x.textAlign='center'; x.textBaseline='middle';
+  let size=56; const words=String(text).split(' '); let lines;
+  const wrap=()=>{ x.font=`900 ${size}px Nunito, sans-serif`; lines=[]; let cur=''; for(const w of words){ const t=cur?cur+' '+w:w; if(x.measureText(t).width>470 && cur){ lines.push(cur); cur=w; } else cur=t; } lines.push(cur); };
+  wrap(); while ((lines.length*size*1.1>270 || lines.some(l=>x.measureText(l).width>480)) && size>18){ size-=3; wrap(); }
+  lines.forEach((l,k)=>x.fillText(l,256,160+(k-(lines.length-1)/2)*size*1.1));
+  gateTex[i].needsUpdate=true;
+}
+
+/* ========================= FINAL EXAM BOSS ========================= */
+const boss=new THREE.Group(); scene.add(boss); boss.visible=false;
+const paperM=M('#ffffff');
+mesh(Box(4,5.2,.25),paperM,0,0,0,boss);
+for (let i=0;i<7;i++) mesh(Box(3.2,.08,.05),0x8aa7d8,0,1.6-i*.55,.15,boss);
+mesh(Box(.08,5,.05),0xd62828,-1.5,0,.15,boss);
+sign('FINAL EXAM',3.4,.6,'#ffffff','#1a1a1a',boss,0,2.1,.16);
+const gradeTex=textTex('F','#ffffff','#d62828',256,256);
+const grade=new THREE.Mesh(new THREE.PlaneGeometry(1.3,1.3),new THREE.MeshBasicMaterial({map:gradeTex,transparent:true})); grade.position.set(1.1,-1.6,.17); boss.add(grade);
+
+/* ========================= RIDES ========================= */
+const rideJeep=mkJeep(); rideJeep.rotation.y=Math.PI; rideJeep.visible=false; scene.add(rideJeep);
+function mkHorse(){ const g=new THREE.Group(), c=0x8b4513, d=0x3b2314;
+  mesh(Box(.8,.8,2),c,0,1.4,0,g);
+  const neck=mesh(Box(.4,.9,.5),c,0,2.0,-.9,g); neck.rotation.x=-.5;
+  mesh(Box(.4,.45,.8),c,0,2.4,-1.35,g); mesh(Box(.1,.6,.6),d,0,2.2,-.8,g);
+  for(const x of[-.12,.12]) mesh(Box(.08,.2,.08),c,x,2.7,-1.15,g);
+  const tail=mesh(Box(.15,.8,.15),d,0,1.4,1.1,g); tail.rotation.x=.6;
+  const legs=[]; for(const [x,z] of[[-.28,-.8],[.28,-.8],[-.28,.8],[.28,.8]]){ const p=new THREE.Group(); p.position.set(x,1.1,z); g.add(p); mesh(Box(.2,1.1,.2),c,0,-.55,0,p); mesh(Box(.22,.15,.25),d,0,-1.08,0,p); legs.push(p); }
+  mesh(Box(.85,.1,.9),0xd62828,0,1.85,.05,g);
+  g.userData.legs=legs; return g; }
+const horse=mkHorse(); horse.visible=false; scene.add(horse);
+
+/* ========================= TANOD (chaser) ========================= */
+const tanod=buildChar({skin:'#8d5524',hair:'short',hairColor:'#111',shirt:'#1d3557',pants:'#222222',hat:'cap',glasses:'none',shoes:'#111'});
+{ const back=sign('TANOD',.8,.3,'#1d3557','#ffd23f',tanod,0,1.65,-.27); back.rotation.y=Math.PI; sign('TANOD',.8,.3,'#1d3557','#ffd23f',tanod,0,1.65,.27);
+  const fl=mesh(Cyl(.09,.12,.5,8),0x333333,0,-.75,.2,tanod.userData.armR); fl.rotation.x=Math.PI/2;
+  const beam=new THREE.Mesh(new THREE.ConeGeometry(1.4,7,16,1,true),new THREE.MeshBasicMaterial({color:0xfff6a0,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide}));
+  beam.rotation.x=-Math.PI/2; beam.position.set(0,-.75,3.9); tanod.userData.armR.add(beam); }
+tanod.position.set(0,0,14); scene.add(tanod);
+let chaseT=0;
+
+/* ========================= PLAYER ========================= */
+let player=buildChar(save.look); scene.add(player);
+const shield=new THREE.Mesh(new THREE.SphereGeometry(1.5,14,10),new THREE.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.22,depthWrite:false})); scene.add(shield); shield.visible=false;
+function rebuildPlayer(){ scene.remove(player); player=buildChar(save.look); scene.add(player); }
+const R = { lane:1, x:0, y:0, vy:0, slide:0, phase:0, inv:0, hearts:3, speed:0, dist:0, cash:0, score:0, shield:false, ride:null };
+
+/* ========================= UI ========================= */
+const $=id=>document.getElementById(id);
+let mode='title'; // title, custom, menu, run, pause, over
+function show(id,on=true){ $(id).classList.toggle('hide',!on); }
+function toast(t,cls=''){ const d=document.createElement('div'); d.className='toast '+cls; d.textContent=t; $('toasts').replaceChildren(d); setTimeout(()=>d.remove(),1250); }
+function dialog(html){ $('dCard').innerHTML=html; show('dialog'); $('dCard').scrollTop=0; }
+function hideDialog(){ show('dialog',false); }
+const hexc = n => '#'+n.toString(16).padStart(6,'0');
+const STAGES=[...STATIONS, {id:'boss', name:'Final Exam', topic:'All seven lessons, mixed', color:0x1a1a1a, lessons:[], quiz:[]}];
+const starsHtml = n => '★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i>';
+
+function openMenu(){
+  mode='menu'; show('hud',false); show('title',false);
+  dialog(`<div><div class="label">THE ROUTE</div><h2>Choose a stop</h2></div>
+   <p class="muted">Each stop reviews one lesson, then you run it. Pass a stop to unlock the next. Score ${save.score.toLocaleString()} · Cash ₱${save.cash.toLocaleString()}</p>
+   <div class="list">${STAGES.map((s,i)=>{ const lock=i>save.unlocked;
+     return `<button class="stop ${lock?'lock':''}" data-i="${i}"><span class="num" style="background:${hexc(s.color)}">${i+1}</span><span><b>${esc(s.name)}</b><small>${lock?'Locked':esc(s.topic)}</small></span><span class="stars">${starsHtml(save.stars[s.id]||0)}</span></button>`; }).join('')}</div>
+   <div class="row"><button class="btn accent" id="mShop">Shop</button><button class="btn" id="mDrip">Customize</button><a class="btn" href="index.html">Home</a></div>`);
+  document.querySelectorAll('.stop').forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; if (i>save.unlocked){ sfx.bad(); return; } sfx.click(); review(i,0); });
+  $('mDrip').onclick=()=>{ hideDialog(); openCustom(); };
+  $('mShop').onclick=()=>{ sfx.click(); openShop(); };
+}
+function intro(){
+  dialog(`<div><div class="label">HOW IT WORKS</div><h2>Finals are tomorrow</h2></div>
+   <p class="lesson">Ride the jeepney route. At each stop you review one lesson, then run down the street. When a question appears, run through the gate with the <b>right answer</b>.</p>
+   <p class="lesson">Dodge jeepneys, tricycles, dogs, road barriers and banners. Bump into things and the <b>tanod</b> starts chasing you. Collect cash to buy power-ups. Clear all seven stops to face the <b>Final Exam</b>.</p>
+   <div class="row"><button class="btn primary" id="iGo">Start</button></div>`);
+  $('iGo').onclick=()=>{ sfx.click(); openMenu(); };
+}
+
+function review(si,i){
+  const st=STAGES[si];
+  if (st.id==='boss'){
+    dialog(`<div><div class="label">STOP 8</div><h2>The Final Exam</h2></div>
+      <p class="lesson">Questions from all seven lessons, in random order. Each correct gate damages the exam. Watch out for the red marks it throws at you.</p>
+      <div class="row"><button class="btn primary" id="rGo">Start</button><button class="btn" id="rBack">Back</button></div>`);
+    $('rGo').onclick=()=>startRun(si); $('rBack').onclick=openMenu; return;
+  }
+  const [t,b]=st.lessons[i], last=i===st.lessons.length-1;
+  dialog(`<div><div class="label">STOP ${si+1} · ${esc(st.name.toUpperCase())} · ${i+1}/${st.lessons.length}</div><h2>${t}</h2></div>
+   <div class="prog"><i style="width:${(i+1)/st.lessons.length*100}%"></i></div>
+   <div class="lesson">${b}</div>
+   <div class="row">${i>0?'<button class="btn" id="lB">Back</button>':'<button class="btn" id="lM">Route</button>'}<button class="btn ${last?'primary':'accent'}" id="lN">${last?'Run':'Next'}</button>${last?'':'<button class="btn" id="lS">Skip to run</button>'}</div>`);
+  if ($('lB')) $('lB').onclick=()=>{sfx.click();review(si,i-1)};
+  if ($('lM')) $('lM').onclick=openMenu;
+  if ($('lS')) $('lS').onclick=()=>startRun(si);
+  $('lN').onclick=()=>{sfx.click(); last?startRun(si):review(si,i+1)};
+}
+
+/* ========================= SHOP + POWER-UPS ========================= */
+const SHOP=[
+ {id:'taho',name:'Taho',price:1000,desc:'Shield that blocks one hit.'},
+ {id:'agimat',name:'Agimat',price:5000,desc:'Amulet. Revives you with full hearts once. Works automatically.'},
+ {id:'kabayo',name:'Horse ride',price:8000,desc:'12 seconds. Run through barriers, dogs and banners. Higher jumps, double cash.'},
+ {id:'jeep',name:'Jeepney ride',price:20000,desc:'8 seconds on the roof. Faster, nothing can hurt you, and it collects all cash.'},
+];
+function openShop(){
+  mode='menu'; show('hud',false);
+  dialog(`<div><div class="label">SARI-SARI STORE</div><h2>Power-ups</h2></div>
+   <p class="muted">Your cash: <b>₱${save.cash.toLocaleString()}</b>. Use power-ups with the buttons at the bottom of the screen during a run (or keys 1, 2, 3).</p>
+   <div class="list">${SHOP.map(it=>`<div class="item"><span><b>${it.name} <span class="price">₱${it.price.toLocaleString()}</span></b><small>${it.desc}</small><small>Owned: ${save.inv[it.id]||0}</small></span><button class="btn ${save.cash>=it.price?'primary':''}" data-id="${it.id}" ${save.cash>=it.price?'':'disabled'}>Buy</button></div>`).join('')}</div>
+   <div class="row"><button class="btn" id="shB">Back</button></div>`);
+  document.querySelectorAll('.item .btn').forEach(b=>b.onclick=()=>{ const it=SHOP.find(x=>x.id===b.dataset.id); if (save.cash<it.price) return; save.cash-=it.price; save.inv[it.id]=(save.inv[it.id]||0)+1; persist(); sfx.good(); openShop(); });
+  $('shB').onclick=openMenu;
+}
+function renderPubar(){
+  $('pubar').innerHTML=[['taho','Taho','1'],['kabayo','Horse','2'],['jeep','Jeepney','3']].map(([id,label,k])=>`<button class="btn ${save.inv[id]?'accent':''}" data-pu="${id}" ${save.inv[id]?'':'disabled'}>${label}<small>×${save.inv[id]||0}${isMobile?'':' · '+k}</small></button>`).join('')+`<div class="pill">Agimat ×${save.inv.agimat||0}</div>`;
+  document.querySelectorAll('#pubar [data-pu]').forEach(b=>b.onclick=()=>usePU(b.dataset.pu));
+}
+function usePU(id){
+  if (mode!=='run' || !(save.inv[id]>0)) return;
+  if (id==='taho'){ if (R.shield) return; R.shield=true; toast('Shield on','gold'); }
+  else { if (R.ride) return; R.ride={type:id,t:id==='jeep'?8:12}; R.y=0; R.vy=0; R.slide=0; toast(id==='jeep'?'Jeepney ride':'Horse ride','gold'); sfx.honk(); }
+  save.inv[id]--; persist(); sfx.good(); renderPubar(); updateHUD();
+}
+
+/* ========================= CUSTOMIZER ========================= */
+const OPTS=[
+  ['skin','Skin tone','sw',['#ffdbac','#f1c27d','#e0ac69','#c68642','#8d5524','#5c3a1e']],
+  ['hair','Hair','opt',[['none','None'],['short','Short'],['spiky','Spiky'],['mullet','Mullet'],['long','Long'],['bun','Bun']]],
+  ['hairColor','Hair color','sw',['#111111','#3b2a20','#7a4b2a','#d4a017','#ff6fae','#4dabf7','#aaaaaa']],
+  ['shirt','Shirt','sw',['#ffd23f','#d62828','#2ec4b6','#ff6fae','#4361ee','#6ee07a','#ffffff','#222222']],
+  ['pants','Pants','sw',['#1d3557','#222222','#5a4632','#ffffff','#2d6a4f','#9b5de5']],
+  ['shoes','Shoes','sw',['#ffffff','#222222','#d62828','#ffd23f']],
+  ['hat','Hat','opt',[['none','None'],['cap','Cap'],['salakot','Salakot'],['beanie','Beanie'],['hardhat','Hard hat'],['crown','Crown']]],
+  ['glasses','Glasses','opt',[['none','None'],['shades','Sunglasses'],['round','Round']]],
+];
+function renderCustom(){
+  $('cName').value=save.name;
+  $('cOpts').innerHTML=OPTS.map(([k,lab,type,vals])=>`<div class="field"><span>${lab}</span><div class="row" style="gap:8px">${
+    type==='sw'?vals.map(v=>`<div class="sw ${save.look[k]===v?'on':''}" data-k="${k}" data-v="${v}" style="background:${v}"></div>`).join('')
+              :vals.map(([v,t])=>`<div class="opt ${save.look[k]===v?'on':''}" data-k="${k}" data-v="${v}">${t}</div>`).join('')}</div></div>`).join('');
+  document.querySelectorAll('#cOpts [data-k]').forEach(el=>el.onclick=()=>{ save.look[el.dataset.k]=el.dataset.v; sfx.click(); rebuildPlayer(); renderCustom(); });
+}
+function openCustom(){ mode='custom'; show('title',false); hideDialog(); show('hud',false); renderCustom(); show('custom'); }
+$('cRandom').onclick=()=>{ OPTS.forEach(([k,,type,vals])=>{ const v=pick(vals); save.look[k]=type==='sw'?v:v[0]; }); sfx.click(); rebuildPlayer(); renderCustom(); };
+$('cDone').onclick=()=>{ save.name=($('cName').value.trim()||'Player').slice(0,16); const first=!save.made; save.made=true; persist(); show('custom',false); first?intro():openMenu(); };
+$('cName').addEventListener('keydown',e=>e.stopPropagation());
+$('bPlay').onclick=()=>{ sfx.click(); save.made?openMenu():openCustom(); };
+$('bDrip').onclick=()=>{ sfx.click(); openCustom(); };
+
+/* ========================= RUN STATE ========================= */
+let stage=null, stageIdx=0, qs=[], qi=0, curQ=null, qNextAt=0, nextSpawn=0, spawnBlocked=false, endAt=0, bossHp=0, BOSS_MAX=7, bombT=0, whyT=0, hintT=0;
+function clearWorld(){ active.forEach(o=>{o.on=false;o.g.visible=false;}); active.length=0; cash.forEach(c=>{c.visible=false;cashPool.push(c)}); cash.length=0; gate.visible=false; }
+function startRun(si){
+  hideDialog(); clearWorld(); sfx.click();
+  stageIdx=si; stage=STAGES[si];
+  const isBoss=stage.id==='boss';
+  const prev = shuffle(STATIONS.slice(0,si).flatMap(s=>s.quiz.map(q=>({...q,src:s})))).slice(0,2);
+  qs = isBoss ? shuffle(STATIONS.flatMap(s=>s.quiz.map(q=>({...q,src:s})))) : shuffle([...stage.quiz.map(q=>({...q,src:stage})), ...prev]);
+  qi=0; curQ=null; qNextAt=80; nextSpawn=40; spawnBlocked=false; endAt=0;
+  Object.assign(R,{lane:1,x:0,y:0,vy:0,slide:0,inv:0,hearts:3,speed:12,dist:0,cash:0,score:0,shield:false,ride:null});
+  chaseT=2; tanod.position.z=6;
+  bossHp=BOSS_MAX; boss.visible=isBoss; show('bossbar',isBoss); bombT=3;
+  show('qbox',false); show('why',false);
+  mode='run'; show('hud'); renderPubar(); updateHUD();
+  $('stageT').textContent = isBoss ? 'Final Exam' : `Stop ${si+1}`;
+  $('hint').textContent = isMobile ? 'Swipe left or right to switch lanes · up to jump · down to slide' : 'A / D to switch lanes · W or Space to jump · S to slide';
+  show('hint'); hintT=3;
+  if (isBoss) sfx.boss();
+}
+function updateHUD(){
+  $('hearts').innerHTML='♥'.repeat(Math.max(0,R.hearts))+'<i>'+'♥'.repeat(Math.max(0,3-R.hearts))+'</i>';
+  $('scoreT').textContent=(R.score).toLocaleString()+' pts';
+  $('coinT').textContent=R.cash.toLocaleString(); $('distT').textContent=Math.floor(R.dist);
+  show('shieldT',R.shield);
+  show('rideT',!!R.ride); if (R.ride) $('rideT').textContent=(R.ride.type==='jeep'?'Jeepney ':'Horse ')+Math.ceil(R.ride.t)+'s';
+  if (stage && stage.id==='boss') $('bossHp').style.width=(bossHp/BOSS_MAX*100)+'%';
+}
+function askQuestion(){
+  const q=qs[qi % qs.length]; qi++;
+  const wrong=shuffle(q.o.slice(1)).slice(0,2);
+  const opts=shuffle([{t:q.o[0],ok:true},...wrong.map(t=>({t,ok:false}))]);
+  curQ={q,opts};
+  opts.forEach((o,i)=>drawGate(i,o.t));
+  gate.position.set(0,0,-170); gate.visible=true; spawnBlocked=true;
+  const isBoss=stage.id==='boss';
+  const meta = isBoss ? esc(q.src.topic) : `Question ${qi} of ${qs.length}${q.src!==stage?' · review':''}`;
+  $('qbox').innerHTML=`<div class="meta">${meta}</div><div class="q">${esc(q.q)}</div><div class="opts">${opts.map((o,i)=>`<div class="o" style="background:${GATE_COLS[i]}">${esc(o.t)}</div>`).join('')}</div>`;
+  show('qbox');
+}
+function resolveGate(){
+  const o=curQ.opts[R.lane], q=curQ.q; gate.visible=false; show('qbox',false); spawnBlocked=false; nextSpawn=R.dist+25;
+  const isBoss=stage.id==='boss';
+  if (o.ok){ sfx.good(); toast(pick(GOOD),'good'); R.score+=isBoss?150:100; if(isBoss){ bossHp--; bossHitT=.6; } }
+  else { sfx.bad(); toast(pick(BAD),'bad'); loseHeart(true); }
+  $('why').innerHTML=`${o.ok?'':'Answer: <b>'+esc(q.o[0])+'</b>. '}${esc(q.w)}`; show('why'); whyT=3.5;
+  curQ=null;
+  const done = isBoss ? bossHp<=0 : qi>=qs.length;
+  if (done) endAt=R.dist+40; else qNextAt=R.dist+(isBoss?70:100);
+  updateHUD();
+}
+function loseHeart(fromQuiz=false){
+  if (!fromQuiz && R.inv>0) return;
+  if (!fromQuiz && R.shield){ R.shield=false; R.inv=1; toast('Shield used','gold'); updateHUD(); return; }
+  R.hearts--; R.inv=1.4; shake=.35; updateHUD();
+  if (R.hearts<=0){ if (save.inv.agimat>0){ save.inv.agimat--; persist(); R.hearts=3; R.inv=2.5; toast('Agimat revived you','gold'); sfx.good(); confetti(); renderPubar(); updateHUD(); } else gameOver(); }
+}
+function gameOver(){
+  mode='over'; show('qbox',false); show('why',false);
+  save.score+=Math.floor(R.score/2); save.cash+=R.cash; persist();
+  setTimeout(()=>{ dialog(`<div><div class="label">${esc(stage.name.toUpperCase())}</div><h2>Out of hearts</h2></div>
+   <p class="lesson">You ran ${Math.floor(R.dist)} m, scored ${R.score} points and kept ₱${R.cash.toLocaleString()}.</p>
+   <div class="row"><button class="btn primary" id="gR">Try again</button>${stage.id!=='boss'?'<button class="btn" id="gV">Review lesson</button>':''}<button class="btn accent" id="gS">Shop</button><button class="btn" id="gM">Route</button></div>`);
+   $('gR').onclick=()=>startRun(stageIdx); if($('gV')) $('gV').onclick=()=>review(stageIdx,0); $('gS').onclick=openShop; $('gM').onclick=openMenu; }, 700);
+}
+function stageClear(){
+  mode='over'; show('qbox',false);
+  const stars=Math.max(1,R.hearts), isBoss=stage.id==='boss';
+  save.stars[stage.id]=Math.max(save.stars[stage.id]||0,stars);
+  save.unlocked=Math.max(save.unlocked, Math.min(STAGES.length-1, stageIdx+1));
+  save.score+=R.score+300; save.cash+=R.cash; if (isBoss) save.won=true; persist();
+  sfx.good(); confetti();
+  if (isBoss){
+    dialog(`<div class="cert"><div class="label" style="color:var(--ink)">CERTIFICATE</div><h2>Multimedia: Passed</h2>
+     <p class="lesson">Awarded to <b style="font-size:20px;color:var(--ink)">${esc(save.name)}</b> for clearing all seven lessons and the Final Exam.</p>
+     <p class="muted" style="color:var(--ink)">${STATIONS.map(s=>esc(s.topic)).join(' · ')}</p>
+     <p><b>${save.score.toLocaleString()} points</b></p></div>
+     <div class="row center"><button class="btn primary" id="cM">Back to route</button></div>`);
+    $('cM').onclick=openMenu; return;
+  }
+  const next=STAGES[stageIdx+1];
+  dialog(`<div><div class="label">STOP ${stageIdx+1} CLEARED</div><h2>${esc(stage.topic)}</h2></div>
+   <p class="stars" style="margin:0;font-size:24px">${starsHtml(stars)}</p>
+   <p class="lesson">+${R.score+300} points · ₱${R.cash.toLocaleString()} · ${Math.floor(R.dist)} m${next?`<br>Next stop: <b>${esc(next.name)}</b>`:''}</p>
+   <div class="row"><button class="btn primary" id="cN">Next stop</button><button class="btn" id="cR">Replay</button><button class="btn" id="cM">Route</button></div>`);
+  $('cN').onclick=()=>review(Math.min(stageIdx+1,STAGES.length-1),0); $('cR').onclick=()=>startRun(stageIdx); $('cM').onclick=openMenu;
+}
+function togglePause(){
+  if (mode==='run'){ mode='pause'; dialog(`<h2>Paused</h2><div class="row"><button class="btn primary" id="pR">Resume</button><button class="btn" id="pM">Quit to route</button></div>`); $('pR').onclick=togglePause; $('pM').onclick=()=>{ clearWorld(); boss.visible=false; openMenu(); }; }
+  else if (mode==='pause'){ hideDialog(); mode='run'; }
+}
+$('pauseB').onclick=togglePause;
+
+/* ========================= SPAWNING ========================= */
+function spawnRow(){
+  const z=-150;
+  const free=(Math.random()*3)|0;
+  const n = Math.random() < Math.min(.7, .2 + R.dist/2500 + stageIdx*.05) ? 2 : 1;
+  const lanes=shuffle([0,1,2].filter(l=>l!==free)).slice(0,n);
+  for (const l of lanes){
+    const r=Math.random(); const type = r<.28?'barrier':r<.46?'tarp':r<.62?'dog':r<.84?'jeep':'trike';
+    spawnOb(type,l,z - (type==='jeep'?2:0));
+  }
+  if (Math.random()<.75){ const cl = Math.random()<.6 ? free : lanes[0]; const ob=active.find(o=>o.lane===cl&&Math.abs(o.g.position.z-z)<4);
+    const v=rollBill(); for (let k=0;k<4;k++) spawnCash(cl, z+8+k*2.6, ob&&ob.kind==='low'? 1+Math.sin(k/3*Math.PI)*1.6 : 1, v); }
+}
+
+/* ========================= INPUT ========================= */
+function act(dir){
+  if (mode!=='run') return;
+  if (dir==='left' && R.lane>0){ R.lane--; sfx.click(); }
+  if (dir==='right' && R.lane<2){ R.lane++; sfx.click(); }
+  if ((dir==='up'||dir==='down') && R.ride && R.ride.type==='jeep') return;
+  if (dir==='down' && R.ride) return;
+  if (dir==='up' && R.y<=0.01){ R.vy=R.ride?13:10; R.slide=0; sfx.jump(); }
+  if (dir==='down'){ if (R.y>0.01) R.vy=-18; R.slide=.75; sfx.slide(); }
+}
+addEventListener('keydown',e=>{
+  const k=e.code;
+  if (k==='ArrowLeft'||k==='KeyA') act('left'); else if (k==='ArrowRight'||k==='KeyD') act('right');
+  else if (k==='ArrowUp'||k==='KeyW'||k==='Space') { act('up'); if(mode==='run') e.preventDefault(); }
+  else if (k==='ArrowDown'||k==='KeyS') act('down');
+  else if (k==='KeyP'||k==='Escape') togglePause();
+  else if (k==='Digit1') usePU('taho'); else if (k==='Digit2') usePU('kabayo'); else if (k==='Digit3') usePU('jeep');
+});
+let sw=null;
+renderer.domElement.addEventListener('pointerdown',e=>{ sw={x:e.clientX,y:e.clientY,done:false}; });
+addEventListener('pointermove',e=>{ if(!sw||sw.done) return; const dx=e.clientX-sw.x, dy=e.clientY-sw.y; if (Math.max(Math.abs(dx),Math.abs(dy))>28){ sw.done=true; act(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')); } });
+addEventListener('pointerup',()=>{ sw=null; });
+
+/* ========================= CONFETTI ========================= */
+const confettiParts=[];
+function confetti(){ const cols=[0xd62828,0xffd23f,0x1d3557,0xffffff];
+  for(let i=0;i<40;i++){ const m=new THREE.Mesh(G('conf',()=>new THREE.PlaneGeometry(.25,.4)),new THREE.MeshBasicMaterial({color:cols[i%4],side:THREE.DoubleSide})); m.position.set(R.x,3,-2); scene.add(m); confettiParts.push({m,v:new THREE.Vector3((Math.random()-.5)*10,6+Math.random()*8,(Math.random()-.5)*6),life:2.5}); } }
+
+/* ========================= LOOP ========================= */
+const clock=new THREE.Clock(); let t=0, shake=0, bossHitT=0, hudT=0;
+function loop(){
+  requestAnimationFrame(loop);
+  const dt=Math.min(clock.getDelta(),.05); t+=dt;
+  const running = mode==='run';
+  let spd = 0;
+  if (running){
+    const isBoss=stage.id==='boss';
+    const base = 12 + stageIdx*1.2; const target = Math.min(base+14, base + R.dist/70);
+    R.speed += (target-R.speed)*dt*.5;
+    spd = (curQ ? R.speed*.65 : R.speed) * (R.ride&&R.ride.type==='jeep'?1.45:1);
+    R.dist += spd*dt;
+    if (!spawnBlocked && !endAt && R.dist>=nextSpawn){ spawnRow(); nextSpawn = R.dist + Math.max(9, 28 - R.speed*.75) + Math.random()*5; }
+    if (spawnBlocked && R.dist>=nextSpawn){ const l=(Math.random()*3)|0, v=rollBill(); for(let k=0;k<4;k++) spawnCash(l,-150+k*2.6,1,v); nextSpawn=R.dist+18; }
+    if (!curQ && !endAt && R.dist>=qNextAt && qi<(isBoss?999:qs.length)) askQuestion();
+    if (endAt && R.dist>=endAt) stageClear();
+    if (isBoss && !curQ && !endAt){ bombT-=dt; if (bombT<=0){ bombT=2.4+Math.random()*1.5; spawnOb('bomb',(Math.random()*3)|0,-40); } }
+    if (hintT>0){ hintT-=dt; if (hintT<=0) show('hint',false); }
+    if (whyT>0){ whyT-=dt; if (whyT<=0) show('why',false); }
+    if (R.ride){ R.ride.t-=dt; if (R.ride.t<=0){ R.ride=null; R.inv=1.2; renderPubar(); } }
+    if (chaseT>0) chaseT-=dt;
+    hudT-=dt; if (hudT<=0){ hudT=.2; updateHUD(); }
+  } else if (mode==='title' || mode==='menu'){ spd = 9; }
+
+  // player
+  R.x += (LANES[R.lane]-R.x)*Math.min(1,dt*14);
+  R.vy -= 30*dt; R.y += R.vy*dt; if (R.y<0){ R.y=0; R.vy=0; }
+  if (R.slide>0) R.slide-=dt;
+  if (R.inv>0) R.inv-=dt;
+  rideJeep.visible = !!(R.ride&&R.ride.type==='jeep') && mode!=='custom';
+  horse.visible = !!(R.ride&&R.ride.type==='kabayo') && mode!=='custom';
+  const baseY = rideJeep.visible?2.35 : horse.visible?1.35 : 0;
+  rideJeep.position.set(R.x,0,.6); horse.position.set(R.x,R.y,0);
+  if (horse.visible) horse.userData.legs.forEach((l,i)=>l.rotation.x=Math.sin(R.phase*1.2+(i%2?Math.PI:0)+(i>1?.6:0))*.8);
+  const sliding = R.slide>0 && R.y<.3;
+  player.position.set(mode==='custom'?0:R.x, R.y + baseY + (sliding?.3:0), 0);
+  player.rotation.set(sliding?1.1:0, mode==='custom'? t*.6 : Math.PI, 0);
+  R.phase += dt*(spd>0?13:0);
+  animChar(player, R.phase, spd>0 && R.y<.05 && !sliding, t);
+  const u=player.userData;
+  if (baseY>0){ u.legL.rotation.x=-1.4; u.legR.rotation.x=-1.4; u.armL.rotation.x=-.7; u.armR.rotation.x=-.7; }
+  else if (R.y>.05){ u.legL.rotation.x=-.9; u.legR.rotation.x=.4; u.armL.rotation.x=-2.4; u.armR.rotation.x=-2.4; }
+  player.visible = !(R.inv>0 && running && (t*16|0)%2===0);
+  shield.visible = R.shield && mode!=='custom'; shield.position.set(R.x,R.y+baseY+1.3,0);
+
+  // world
+  for (const c of chunks){ c.position.z += spd*dt; if (c.position.z > CL*1.5) c.position.z -= NCH*CL; }
+  train.position.z += (spd+25)*dt; if (train.position.z>60) train.position.z=-400-Math.random()*300;
+  for (let i=active.length-1;i>=0;i--){ const o=active[i];
+    o.g.position.z += (spd + (running?o.extra:0))*dt;
+    if (o.type==='bomb') o.g.rotation.x += dt*6;
+    if (running && !o.hit && Math.abs(o.g.position.z) < o.len/2+.45 && Math.abs(R.x-LANES[o.lane])<1.1){
+      let hit=false;
+      if (o.kind==='block') hit=true;
+      else if (o.kind==='low') hit = R.y < (o.type==='bomb'?1.2:1.0);
+      else if (o.kind==='high') hit = !sliding;
+      if (hit && R.ride && (R.ride.type==='jeep' || o.kind!=='block')){ hit=false; o.hit=true; o.g.visible=false; R.score+=20; sfx.coin(); }
+      if (hit){ o.hit=true;
+        if (o.type==='jeep'||o.type==='trike') sfx.honk(); else sfx.bad();
+        if (R.inv<=0 && !R.shield){ if (chaseT>0){ toast('Caught by the tanod','bad'); R.hearts--; } chaseT=5; }
+        loseHeart(); }
+    }
+    if (o.g.position.z>12){ o.on=false; o.g.visible=false; active.splice(i,1); }
+  }
+  for (let i=cash.length-1;i>=0;i--){ const c=cash[i]; c.position.z+=spd*dt; c.rotation.y+=dt*4;
+    if (running && ((R.ride&&R.ride.type==='jeep'&&Math.abs(c.position.z)<2.5) || (Math.abs(c.position.z)<.9 && Math.abs(R.x-c.position.x)<1 && Math.abs((R.y+1)-c.position.y)<1.6))){
+      c.visible=false; cash.splice(i,1); cashPool.push(c); R.cash+=c.userData.val*(R.ride&&R.ride.type==='kabayo'?2:1); R.score+=10; sfx.coin(); continue; }
+    if (c.position.z>10){ c.visible=false; cash.splice(i,1); cashPool.push(c); } }
+  if (gate.visible){ const pz=gate.position.z; gate.position.z+=spd*dt; if (running && curQ && pz<0 && gate.position.z>=0) resolveGate(); }
+
+  // tanod
+  const tz = (running||mode==='over') && chaseT>0 ? 3.8 : 14;
+  tanod.position.z += (tz-tanod.position.z)*Math.min(1,dt*2.5);
+  tanod.position.x += ((R.x>0?R.x-1.4:R.x+1.4)-tanod.position.x)*Math.min(1,dt*4);
+  tanod.rotation.y = Math.PI; tanod.visible = tanod.position.z<10 && mode!=='custom';
+  if (tanod.visible){ animChar(tanod, t*13, true, t); tanod.userData.armR.rotation.x=-1.5+Math.sin(t*6)*.15; }
+
+  // boss
+  if (boss.visible){ boss.position.set(Math.sin(t*.8)*2.5, 6+Math.sin(t*2)*.5, -42); boss.rotation.z=Math.sin(t)*.08;
+    if (bossHitT>0){ bossHitT-=dt; boss.scale.setScalar(1+Math.sin(bossHitT*40)*.1); paperM.emissive.setHex(0x880000); } else { boss.scale.setScalar(1); paperM.emissive.setHex(0); } }
+
+  for (let i=confettiParts.length-1;i>=0;i--){ const p=confettiParts[i]; p.v.y-=15*dt; p.m.position.addScaledVector(p.v,dt); p.m.rotation.x+=dt*8; p.life-=dt; if(p.life<=0){ scene.remove(p.m); p.m.material.dispose(); confettiParts.splice(i,1);} }
+
+  // camera
+  if (mode==='custom'){
+    const wide=innerWidth>700;
+    camera.position.set(wide?1.6:0, 2.3, 5.2); camera.lookAt(wide?1.6:0, wide?1.5:.6, 0);
+  } else {
+    camera.position.set(R.x*.55, 4.4+R.y*.3+baseY*1.1, 7.2+baseY*.8);
+    if (shake>0){ shake-=dt; camera.position.x+=(Math.random()-.5)*.5; camera.position.y+=(Math.random()-.5)*.5; }
+    camera.lookAt(R.x*.4, 1.6+baseY*.6, -8);
+  }
+  renderer.render(scene,camera);
+}
+addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); });
+document.addEventListener('visibilitychange',()=>{ if (document.hidden && mode==='run') togglePause(); });
+if (location.hash==='#play') $('bPlay').click();
+loop();
+</script>
+</body>
+</html>
