@@ -10,7 +10,7 @@
 <style>
 :root{--y:#ffd23f;--r:#d62828;--n:#1d3557;--ink:#1a1a1a;--paper:#fffaf0;--mute:#5c5c5c;--g1:#ff6fae;--g2:#ffd23f;--g3:#5fc8ff;--sp:16px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#ffc999;font:16px/1.5 Nunito,system-ui,sans-serif;color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none}
 canvas{display:block}
 .hide{display:none!important}
 h1,h2,h3{font-family:Bungee,Impact,sans-serif;font-weight:400;margin:0;line-height:1.1}
@@ -29,11 +29,6 @@ p{margin:0}
 .btn[disabled]{opacity:.4;cursor:default}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .center{justify-content:center}
-/* title */
-#title .stack{display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center}
-#title h1{font-size:clamp(64px,16vw,128px);color:var(--y);text-shadow:5px 5px 0 var(--ink)}
-#title .tag{font-family:Bungee;color:#fff;font-size:clamp(16px,4vw,22px);text-shadow:2px 2px 0 var(--ink)}
-#title .keys{color:#fff;font-weight:800;text-shadow:1px 1px 0 var(--ink);font-size:14px}
 /* customizer */
 #custom{justify-content:flex-end;align-items:stretch;padding:0;pointer-events:none}
 #custom .panel{pointer-events:auto;background:var(--paper);border-left:3px solid var(--ink);width:min(380px,100%);height:100%;overflow:auto;padding:24px;touch-action:pan-y;display:flex;flex-direction:column;gap:16px}
@@ -95,19 +90,6 @@ input[type=text]{width:100%;font:inherit;font-weight:800;font-size:16px;padding:
 <body>
 <div id="app"></div>
 
-<div id="title" class="ov">
-  <div class="stack">
-    <h1>RUTA</h1>
-    <div class="tag">Run. Answer. Pass.</div>
-    <div class="row center">
-      <button class="btn primary" id="bPlay">Play</button>
-      <button class="btn" id="bDrip">Customize</button>
-      <a class="btn" href="index.html">Home</a>
-    </div>
-    <div class="keys">Arrow keys or swipe to switch lanes, jump and slide</div>
-  </div>
-</div>
-
 <div id="custom" class="ov hide">
   <div class="panel">
     <div><div class="label">YOUR RUNNER</div><h2>Customize</h2></div>
@@ -116,6 +98,7 @@ input[type=text]{width:100%;font:inherit;font-weight:800;font-size:16px;padding:
     <div class="row">
       <button class="btn" id="cRandom">Randomize</button>
       <button class="btn primary" id="cDone">Done</button>
+      <a class="btn" href="index.html">Home</a>
     </div>
   </div>
 </div>
@@ -562,7 +545,7 @@ const STAGES=[...STATIONS, {id:'boss', name:'Final Exam', topic:'All seven lesso
 const starsHtml = n => '★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i>';
 
 function openMenu(){
-  mode='menu'; show('hud',false); show('title',false);
+  mode='menu'; show('hud',false);
   dialog(`<div><div class="label">THE ROUTE</div><h2>Choose a stop</h2></div>
    <p class="muted">Each stop reviews one lesson, then you run it. Pass a stop to unlock the next. Score ${save.score.toLocaleString()} · Cash ₱${save.cash.toLocaleString()}</p>
    <div class="list">${STAGES.map((s,i)=>{ const lock=i>save.unlocked;
@@ -644,12 +627,10 @@ function renderCustom(){
               :vals.map(([v,t])=>`<div class="opt ${save.look[k]===v?'on':''}" data-k="${k}" data-v="${v}">${t}</div>`).join('')}</div></div>`).join('');
   document.querySelectorAll('#cOpts [data-k]').forEach(el=>el.onclick=()=>{ save.look[el.dataset.k]=el.dataset.v; sfx.click(); rebuildPlayer(); renderCustom(); });
 }
-function openCustom(){ mode='custom'; show('title',false); hideDialog(); show('hud',false); renderCustom(); show('custom'); }
+function openCustom(){ mode='custom'; hideDialog(); show('hud',false); renderCustom(); show('custom'); }
 $('cRandom').onclick=()=>{ OPTS.forEach(([k,,type,vals])=>{ const v=pick(vals); save.look[k]=type==='sw'?v:v[0]; }); sfx.click(); rebuildPlayer(); renderCustom(); };
 $('cDone').onclick=()=>{ save.name=($('cName').value.trim()||'Player').slice(0,16); const first=!save.made; save.made=true; persist(); show('custom',false); first?intro():openMenu(); };
 $('cName').addEventListener('keydown',e=>e.stopPropagation());
-$('bPlay').onclick=()=>{ sfx.click(); save.made?openMenu():openCustom(); };
-$('bDrip').onclick=()=>{ sfx.click(); openCustom(); };
 
 /* ========================= RUN STATE ========================= */
 let stage=null, stageIdx=0, qs=[], qi=0, curQ=null, qNextAt=0, nextSpawn=0, spawnBlocked=false, endAt=0, bossHp=0, BOSS_MAX=7, bombT=0, whyT=0, hintT=0;
@@ -883,7 +864,7 @@ function loop(){
 }
 addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); });
 document.addEventListener('visibilitychange',()=>{ if (document.hidden && mode==='run') togglePause(); });
-if (location.hash==='#play') $('bPlay').click();
+openCustom();
 loop();
 </script>
 </body>
