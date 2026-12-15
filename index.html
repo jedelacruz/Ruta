@@ -139,6 +139,84 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 .player .bigplay{position:absolute;inset:0 0 44px;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);font:400 2.4cqw Bungee;color:#fff;gap:1.4cqw;opacity:0;transition:opacity .2s;pointer-events:none}
 .player.paused .bigplay{opacity:1}
 .bigplay span{width:9cqw;height:9cqw;border-radius:50%;background:var(--r);border:.4cqw solid #fff;display:flex;align-items:center;justify-content:center;font-size:3cqw}
+/* hero cast */
+.stage{position:relative;display:flex;flex-direction:column;gap:12px}
+.hint{font-size:14px;font-weight:800;text-align:center}
+.who,.sun,.dog,.jeepwrap{cursor:pointer;outline:none}
+.who:focus-visible circle,.sun:focus-visible circle:first-child,.dog:focus-visible rect{stroke:#1d3557;stroke-width:5}
+.nod{transform-box:fill-box;transform-origin:50% 90%;animation:nod 1.8s ease-in-out infinite}
+@keyframes nod{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.wave{transform-box:fill-box;transform-origin:50% 100%;animation:wave .5s ease-in-out infinite alternate}
+@keyframes wave{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
+.who.hop .nod{animation:hop .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes hop{0%{transform:none}40%{transform:translateY(-16px) scale(1.15) rotate(-6deg)}100%{transform:none}}
+.bub{opacity:0;transform:scale(.3);transform-box:fill-box;transform-origin:50% 100%;transition:opacity .2s,transform .3s cubic-bezier(.3,1.6,.5,1);pointer-events:none}
+.bub rect,.bub path{fill:#fff;stroke:#1a1a1a;stroke-width:2.5;stroke-linejoin:round}
+.bub text{font:900 13px Nunito,system-ui,sans-serif;fill:#1a1a1a}
+.say .bub{opacity:1;transform:none}
+.jeepwrap{transform-box:fill-box;transform-origin:50% 100%}
+.jeepwrap.hop{animation:jhop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes jhop{35%{transform:translateY(-12px) scaleY(1.03)}70%{transform:scaleY(.96)}}
+.puff{transform-box:fill-box;transform-origin:center;animation:puff 1.2s ease-out infinite}
+@keyframes puff{from{transform:translate(0,0) scale(.5);opacity:.9}to{transform:translate(-46px,-14px) scale(1.7);opacity:0}}
+.sunface{transform-box:fill-box;transform-origin:center;animation:sunb 3s ease-in-out infinite}
+@keyframes sunb{50%{transform:scale(1.05)}}
+.sun.spin .sunface{animation:sunspin .8s cubic-bezier(.3,1.4,.5,1)}
+@keyframes sunspin{50%{transform:rotate(180deg) scale(1.2)}to{transform:rotate(360deg)}}
+.cloud{animation:drift 38s linear infinite}
+.cloud.c2{animation-duration:52s;animation-delay:-26s}
+@keyframes drift{from{transform:translateX(-220px)}to{transform:translateX(700px)}}
+.tail{transform-box:fill-box;transform-origin:100% 50%;animation:wag .25s ease-in-out infinite alternate}
+@keyframes wag{from{transform:rotate(-25deg)}to{transform:rotate(25deg)}}
+.dogb{transform-box:fill-box;transform-origin:50% 100%}
+.dog.hop .dogb{animation:jhop .45s cubic-bezier(.3,1.6,.5,1) 2}
+.heart{position:absolute;pointer-events:none;font-size:22px;line-height:1;z-index:5;animation:floaty 1.2s ease-out both}
+@keyframes floaty{from{transform:translate(-50%,0) scale(.3);opacity:0}20%{opacity:1;transform:translate(calc(-50% + var(--dx)*.3),-22px) scale(1.15)}to{opacity:0;transform:translate(calc(-50% + var(--dx)),-96px) scale(.9)}}
+/* cute interactions */
+.step{transition:transform .25s cubic-bezier(.3,1.6,.5,1);cursor:pointer}
+.step:hover{transform:translateY(-5px) rotate(-1deg)}
+.wig{animation:wig .5s}
+@keyframes wig{25%{transform:rotate(-3deg) scale(1.03)}50%{transform:rotate(3deg)}75%{transform:rotate(-1deg)}}
+.bill{cursor:pointer;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.bill:hover{transform:translateY(-4px) rotate(-5deg)}
+.bill.jump{animation:jhop .45s cubic-bezier(.3,1.6,.5,1)}
+.board li{cursor:pointer;border-radius:8px;transition:background .2s,padding .2s}
+.board li:hover{background:#fff6d6;padding-left:8px;padding-right:8px}
+.sign li{cursor:pointer;transition:background .2s}
+.sign li:hover{background:rgba(255,210,63,.08)}
+.sign li.lit .num{animation:litn .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes litn{40%{transform:scale(1.6) rotate(-10deg)}}
+/* team */
+.team{background:#ffe1ec radial-gradient(#ffc4d8 2px,transparent 2.6px) 0 0/22px 22px}
+.team .head p{font-size:18px;max-width:34em}
+.pols{display:grid;grid-template-columns:repeat(2,minmax(0,300px));gap:40px;justify-content:center;padding-top:40px}
+.pol{position:relative;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;background:#fff;border:3px solid var(--ink);border-radius:10px;padding:16px 14px 20px;box-shadow:6px 6px 0 var(--ink);transform:rotate(var(--tilt));transition:transform .3s cubic-bezier(.3,1.6,.5,1);cursor:pointer;font:inherit;color:inherit}
+.pol:hover,.pol:focus-visible{transform:rotate(0) translateY(-6px) scale(1.02)}
+.pol:focus-visible{outline:3px solid var(--n);outline-offset:4px}
+.tape{position:absolute;top:-14px;left:50%;width:96px;height:26px;transform:translateX(-50%) rotate(-4deg);background:rgba(255,210,63,.85);border:2px solid rgba(0,0,0,.12)}
+.ph{display:block;width:100%;aspect-ratio:1;border:3px solid var(--ink);border-radius:6px;overflow:hidden;background:#eee;margin-bottom:8px}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.pol.hop .ph{animation:wig .5s}
+.pol b{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:clamp(14px,2.4vw,19px);line-height:1.15}
+.pol small{font-weight:900;color:#c2185b;font-size:14px}
+.pbub{position:absolute;left:50%;top:-16px;width:max-content;max-width:210px;transform:translate(-50%,-100%) scale(.3);transform-origin:50% 100%;opacity:0;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:6px 12px;font-weight:900;font-size:15px;transition:opacity .2s,transform .3s cubic-bezier(.3,1.6,.5,1);pointer-events:none;z-index:4}
+.pbub:after{content:"";position:absolute;left:50%;bottom:-9px;width:12px;height:12px;background:#fff;border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:translateX(-50%) rotate(45deg)}
+.pol.say .pbub{opacity:1;transform:translate(-50%,-100%) scale(1)}
+/* subtitles + sound */
+.subs{position:absolute;left:50%;bottom:calc(44px + 1.6cqw);transform:translateX(-50%);width:max-content;max-width:90%;background:rgba(0,0,0,.8);border-radius:1.2cqw;padding:.7cqw 1.6cqw;font:800 max(12px,2.1cqw)/1.35 Nunito,system-ui,sans-serif;text-align:center;pointer-events:none;display:none}
+.player.cc .subs.live{display:block}
+.player.cc .vs{bottom:calc(44px + 7cqw)}
+.sname{font-family:Bungee,Impact,sans-serif;font-weight:400;color:var(--y);margin-right:.5em;font-size:.85em}
+.ctrl button[aria-pressed="true"]{background:var(--y);color:var(--ink);border-color:var(--y)}
+.tapsnd{position:absolute;top:2cqw;right:2cqw;z-index:3;font:400 max(11px,1.5cqw) Bungee,Impact,sans-serif;background:var(--y);color:var(--ink);border:3px solid var(--ink);border-radius:999px;padding:.6cqw 1.6cqw;cursor:pointer;animation:nudge 1.2s ease-in-out infinite}
+@keyframes nudge{50%{transform:scale(1.08)}}
+.snd{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;align-items:center;gap:8px;font:400 13px Bungee,Impact,sans-serif;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:999px;padding:6px 14px;min-height:44px;box-shadow:4px 4px 0 var(--ink);cursor:pointer;transition:transform .1s,box-shadow .1s}
+.snd[aria-pressed="true"]{background:var(--y)}
+.snd .ic{font-size:18px}
+.snd:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.snd:focus-visible{outline:3px solid var(--n);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.nod,.wave,.puff,.sunface,.cloud,.tail,.tapsnd{animation:none}.heart{display:none}}
+@media(max-width:860px){.pols{gap:20px;grid-template-columns:repeat(2,minmax(0,1fr))}.pol{padding:12px 10px 16px}}
 @media(max-width:860px){header{grid-template-columns:minmax(0,1fr);gap:28px;padding:32px 0 40px}.steps,.shop,.sign ol{grid-template-columns:minmax(0,1fr)}.shop{gap:28px}.sign li:nth-last-child(2){border-bottom:2px dashed #444}section{padding:48px 0}}
 </style>
 </head>
@@ -155,9 +233,19 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     <a class="btn" href="game.html#play">Play now</a>
     <p class="note">Free. No download. Works on phones and laptops.</p>
   </div>
-  <svg class="scene" viewBox="0 0 600 420" role="img" aria-label="A jeepney driving down a Filipino street">
+  <div class="stage" id="stage">
+  <svg class="scene" viewBox="0 0 600 420" role="group" aria-label="A jeepney driven by Kerwin Noja, with Jan and Rhaine riding as passengers">
+    <defs><clipPath id="c28"><circle r="28"/></clipPath><clipPath id="c18"><circle r="18"/></clipPath></defs>
     <rect width="600" height="420" fill="#ffb45c"/>
-    <circle cx="470" cy="120" r="56" fill="#fff1b8"/>
+    <g class="sun" id="sun" role="button" tabindex="0" aria-label="Smiling sun. Tap for sparkles"><g transform="translate(470 120)"><g class="sunface">
+      <circle r="56" fill="#fff1b8"/>
+      <circle cx="-18" cy="-4" r="5" fill="#1a1a1a"/><circle cx="18" cy="-4" r="5" fill="#1a1a1a"/>
+      <circle cx="-16" cy="-6" r="1.8" fill="#fff"/><circle cx="20" cy="-6" r="1.8" fill="#fff"/>
+      <path d="M-9 10 Q0 19 9 10" stroke="#1a1a1a" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <ellipse cx="-30" cy="8" rx="8" ry="4.5" fill="#ff8fab" opacity=".65"/><ellipse cx="30" cy="8" rx="8" ry="4.5" fill="#ff8fab" opacity=".65"/>
+    </g></g></g>
+    <g class="cloud" fill="#fff" opacity=".9"><g transform="translate(60 78)"><ellipse rx="28" ry="12"/><circle cx="-10" cy="-8" r="12"/><circle cx="9" cy="-11" r="14"/></g></g>
+    <g class="cloud c2" fill="#fff" opacity=".9"><g transform="translate(260 46) scale(.75)"><ellipse rx="28" ry="12"/><circle cx="-10" cy="-8" r="12"/><circle cx="9" cy="-11" r="14"/></g></g>
     <g fill="#e89a4a"><rect x="0" y="150" width="90" height="170"/><rect x="100" y="120" width="70" height="200"/><rect x="330" y="140" width="80" height="180"/><rect x="420" y="170" width="70" height="150"/><rect x="500" y="130" width="100" height="190"/></g>
     <g fill="#cf7d33"><rect x="15" y="175" width="18" height="22"/><rect x="50" y="175" width="18" height="22"/><rect x="15" y="215" width="18" height="22"/><rect x="50" y="215" width="18" height="22"/><rect x="115" y="140" width="16" height="20"/><rect x="140" y="140" width="16" height="20"/><rect x="520" y="150" width="20" height="24"/><rect x="560" y="150" width="20" height="24"/></g>
     <polygon points="180,320 220,230 260,320" fill="#9c7a3c"/><rect x="190" y="280" width="60" height="40" fill="#d9b26f"/>
@@ -168,7 +256,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     <use href="#fl" x="120" y="-2"/><use href="#fl" x="240" y="-4"/><use href="#fl" x="360" y="-6"/><use href="#fl" x="480" y="-8"/>
     <rect y="320" width="600" height="100" fill="#4a4e55"/><rect y="318" width="600" height="6" fill="#ffd23f"/>
     <g class="road" fill="#fff"><rect x="0" y="372" width="40" height="6"/><rect x="80" y="372" width="40" height="6"/><rect x="160" y="372" width="40" height="6"/><rect x="240" y="372" width="40" height="6"/><rect x="320" y="372" width="40" height="6"/><rect x="400" y="372" width="40" height="6"/><rect x="480" y="372" width="40" height="6"/><rect x="560" y="372" width="40" height="6"/><rect x="640" y="372" width="40" height="6"/></g>
-    <g class="jeep">
+    <g class="jeepwrap" id="jeep"><g class="jeep">
+      <g fill="#f2f2f2" stroke="#1a1a1a" stroke-width="2"><circle class="puff" cx="90" cy="320" r="7"/><circle class="puff" cx="90" cy="320" r="7" style="animation-delay:-.4s"/><circle class="puff" cx="90" cy="320" r="7" style="animation-delay:-.8s"/></g>
       <rect x="90" y="236" width="350" height="16" rx="4" fill="#c9c9c9" stroke="#1a1a1a" stroke-width="3"/>
       <rect x="250" y="208" width="130" height="30" rx="4" fill="#ffd23f" stroke="#1a1a1a" stroke-width="3"/>
       <text x="315" y="229" text-anchor="middle" font-family="Bungee, Impact, sans-serif" font-size="15" fill="#d62828">CUBAO - QUIAPO</text>
@@ -178,21 +267,51 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
       <path d="M430 262 H500 Q520 262 520 285 V330 H430 Z" fill="#ffd23f" stroke="#1a1a1a" stroke-width="3"/>
       <rect x="440" y="266" width="44" height="26" fill="#1d3557"/>
       <rect x="505" y="300" width="20" height="22" fill="#e0e0e0" stroke="#1a1a1a" stroke-width="2"/>
-      <path d="M478 252 l10 -22 l10 22 z" fill="#e0e0e0" stroke="#1a1a1a" stroke-width="2"/>
       <path d="M100 300 H430" stroke="#ffd23f" stroke-width="5"/>
       <text x="310" y="322" text-anchor="middle" font-family="Bungee, Impact, sans-serif" font-size="12" fill="#fff">GOD BLESS OUR TRIP</text>
+      <text x="466" y="306" text-anchor="middle" font-family="Bungee, Impact, sans-serif" font-size="8" fill="#1a1a1a">KUYA KERWIN</text>
+      <path d="M490 278 l-6 16" stroke="#1a1a1a" stroke-width="4" stroke-linecap="round"/><ellipse cx="490" cy="282" rx="4" ry="10" fill="none" stroke="#1a1a1a" stroke-width="3" transform="rotate(-20 490 282)"/>
       <g class="wheel"><circle cx="165" cy="334" r="24" fill="#1a1a1a"/><circle cx="165" cy="334" r="10" fill="#c9c9c9"/><rect x="163" y="314" width="4" height="40" fill="#777"/></g>
       <g class="wheel"><circle cx="455" cy="334" r="24" fill="#1a1a1a"/><circle cx="455" cy="334" r="10" fill="#c9c9c9"/><rect x="453" y="314" width="4" height="40" fill="#777"/></g>
-    </g>
-    <g transform="translate(40 290)"><rect x="0" y="0" width="34" height="20" rx="3" fill="#b07a3c"/><rect x="26" y="-12" width="18" height="16" fill="#b07a3c"/><rect x="38" y="-8" width="8" height="6" fill="#1a1a1a"/><rect x="2" y="18" width="6" height="12" fill="#b07a3c"/><rect x="26" y="18" width="6" height="12" fill="#b07a3c"/></g>
+      <g class="who" id="jan" role="button" tabindex="0" aria-label="Jan Emmanuel Dela Cruz, passenger. Tap to say hi"><g transform="translate(186 266)">
+        <g class="nod" style="animation-delay:-.6s">
+          <g class="wave"><ellipse cx="-26" cy="2" rx="6" ry="7" fill="#c98e5a" stroke="#1a1a1a" stroke-width="2.5"/></g>
+          <circle r="20" fill="#fff" stroke="#1a1a1a" stroke-width="3"/>
+          <image href="img/jan.jpg" x="-18" y="-18" width="36" height="36" clip-path="url(#c18)"/>
+        </g>
+        <g transform="translate(0 -26)"><g class="bub"><rect x="-30" y="-28" width="60" height="26" rx="13"/><path d="M-7 -3.5 L0 6 L7 -3.5"/><text y="-10" text-anchor="middle"></text></g></g>
+      </g></g>
+      <g class="who" id="rhaine" role="button" tabindex="0" aria-label="Rhaine Cyrel Valera, passenger. Tap to say hi"><g transform="translate(276 266)">
+        <g class="nod" style="animation-delay:-1.2s">
+          <g class="wave" style="animation-delay:-.3s"><ellipse cx="26" cy="2" rx="6" ry="7" fill="#d9a066" stroke="#1a1a1a" stroke-width="2.5"/></g>
+          <circle r="20" fill="#fff" stroke="#1a1a1a" stroke-width="3"/>
+          <image href="img/rhaine.jpg" x="-18" y="-18" width="36" height="36" clip-path="url(#c18)"/>
+        </g>
+        <g transform="translate(0 -26)"><g class="bub"><rect x="-30" y="-28" width="60" height="26" rx="13"/><path d="M-7 -3.5 L0 6 L7 -3.5"/><text y="-10" text-anchor="middle"></text></g></g>
+      </g></g>
+      <g class="who" id="kerwin" role="button" tabindex="0" aria-label="Kerwin Noja, the jeepney driver. Tap to say hi"><g transform="translate(466 250)">
+        <g class="nod">
+          <g class="wave" style="animation-delay:-.15s"><ellipse cx="-38" cy="12" rx="7" ry="8" fill="#b9814f" stroke="#1a1a1a" stroke-width="2.5"/></g>
+          <circle r="31" fill="#ffd23f" stroke="#1a1a1a" stroke-width="3"/>
+          <image href="img/kerwin.jpg" x="-28" y="-28" width="56" height="56" clip-path="url(#c28)"/>
+        </g>
+        <g transform="translate(0 -38)"><g class="bub"><rect x="-30" y="-28" width="60" height="26" rx="13"/><path d="M-7 -3.5 L0 6 L7 -3.5"/><text y="-10" text-anchor="middle"></text></g></g>
+      </g></g>
+    </g></g>
+    <g class="dog" id="dog" role="button" tabindex="0" aria-label="Dog. Tap to pet"><g transform="translate(40 290)"><g class="dogb">
+      <rect class="tail" x="-10" y="1" width="12" height="4" rx="2" fill="#b07a3c"/>
+      <rect x="0" y="0" width="34" height="20" rx="3" fill="#b07a3c"/><rect x="26" y="-12" width="18" height="16" fill="#b07a3c"/><rect x="27" y="-17" width="6" height="8" rx="2" fill="#8a5a2b"/><rect x="38" y="-8" width="8" height="6" fill="#1a1a1a"/><circle cx="33" cy="-6" r="1.8" fill="#1a1a1a"/><rect x="2" y="18" width="6" height="12" fill="#b07a3c"/><rect x="26" y="18" width="6" height="12" fill="#b07a3c"/>
+    </g><g transform="translate(40 -22)"><g class="bub"><rect x="-30" y="-28" width="60" height="26" rx="13"/><path d="M-7 -3.5 L0 6 L7 -3.5"/><text y="-10" text-anchor="middle"></text></g></g></g></g>
   </svg>
+  <p class="hint">Your driver today: <b>Kuya Kerwin Noja</b>. Tap him, the passengers, the dog and the sun!</p>
+  </div>
 </header>
 </div>
 
 <section class="demo">
   <div class="wrap">
     <div class="head"><div class="label">QUICK OVERVIEW</div><h2>RUTA in 25 seconds</h2></div>
-    <div class="player paused" id="player" role="region" aria-label="Animated overview of RUTA">
+    <div class="player paused cc" id="player" role="region" aria-label="Animated overview of RUTA">
       <div class="vs"><div class="v-kick rise">FINALS WEEK</div><div class="v-big rise" style="--d:.2s">Your reviewer is<br>boring. <em>Run it.</em></div><div class="v-sub rise" style="--d:.5s">RUTA turns the Multimedia lessons into a 3D street runner.</div></div>
       <div class="vs"><div class="v-split">
         <svg class="runner rise" viewBox="0 0 60 100" aria-hidden="true"><rect x="16" y="4" width="28" height="8" fill="#222"/><rect x="16" y="10" width="28" height="24" fill="#e0ac69"/><rect x="22" y="18" width="4" height="5" fill="#1a1a1a"/><rect x="34" y="18" width="4" height="5" fill="#1a1a1a"/><rect class="shirt" x="12" y="36" width="36" height="34" fill="#ffd23f"/><rect x="4" y="38" width="8" height="26" fill="#e0ac69"/><rect x="48" y="38" width="8" height="26" fill="#e0ac69"/><rect x="16" y="70" width="12" height="26" fill="#1d3557"/><rect x="32" y="70" width="12" height="26" fill="#1d3557"/></svg>
@@ -206,8 +325,10 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
       <div class="vs"><div class="v-kick rise">STEP 4</div><div class="v-big rise" style="--d:.1s">Grab cash. <em>Buy help.</em></div><div class="v-row"><span class="billv rise" style="--d:.3s;background:#f4a261">₱20</span><span class="billv rise" style="--d:.4s;background:#e63946">₱50</span><span class="billv rise" style="--d:.5s;background:#9b5de5">₱100</span><span class="billv rise" style="--d:.6s;background:#2a9d8f">₱200</span><span class="billv rise" style="--d:.7s;background:#d4a017">₱500</span><span class="billv rise" style="--d:.8s;background:#1e88e5">₱1000</span></div><div class="shopv"><div class="rise" style="--d:1.1s">Taho<small>Shield</small></div><div class="rise" style="--d:1.25s">Agimat<small>Revive</small></div><div class="rise" style="--d:1.4s">Horse<small>Ride</small></div><div class="rise" style="--d:1.55s">Jeepney<small>Invincible</small></div></div></div>
       <div class="vs"><div class="v-kick rise">8 STOPS</div><div class="v-big rise" style="--d:.1s">Every stop gets <em>faster</em></div><div class="track rise" style="--d:.2s"><div class="fill"></div><div class="dots"><span style="--i:0">1</span><span style="--i:1">2</span><span style="--i:2">3</span><span style="--i:3">4</span><span style="--i:4">5</span><span style="--i:5">6</span><span style="--i:6">7</span><span class="last" style="--i:7">8</span></div></div><div class="v-sub rise" style="--d:.4s">Seven lessons, 92 questions, one Final Exam.</div></div>
       <div class="vs"><div class="vlogo rise">RUTA</div><div class="v-big rise" style="--d:.2s;font-size:3.6cqw">Run. Answer. Pass.</div><div class="vbtn rise" style="--d:.45s">Play free in your browser</div></div>
+      <div class="subs" id="vSubs" aria-live="polite"><span class="sname" id="sName"></span><span id="sTxt"></span></div>
       <div class="bigplay"><span>▶</span>Watch overview</div>
-      <div class="ctrl"><button id="vPlay" aria-label="Play">▶</button><div class="bar" id="vBar"><i id="vProg"></i></div><span class="time" id="vTime">0:00 / 0:25</span></div>
+      <button class="tapsnd" id="tapSnd" hidden>🔈 Tap for sound</button>
+      <div class="ctrl"><button id="vPlay" aria-label="Play">▶</button><div class="bar" id="vBar"><i id="vProg"></i></div><span class="time" id="vTime">0:00 / 0:25</span><button id="vCC" aria-label="Subtitles" aria-pressed="true">CC</button><button id="vSnd" aria-label="Sound" aria-pressed="true">🔊</button></div>
     </div>
   </div>
 </section>
@@ -242,6 +363,16 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   </div>
 </section>
 
+<section class="team">
+  <div class="wrap">
+    <div class="head"><div class="label">THE TEAM</div><h2>Meet the makers</h2><p>RUTA is our Multimedia finals project. Tap us to say hi!</p></div>
+    <div class="pols">
+      <button class="pol" data-who="jan" style="--tilt:-3deg"><span class="tape"></span><span class="ph"><img src="img/jan.jpg" alt="Jan Emmanuel Dela Cruz" width="256" height="256" loading="lazy"></span><b>Jan Emmanuel Dela Cruz</b><small>Co-creator</small><span class="pbub"></span></button>
+      <button class="pol" data-who="rhaine" style="--tilt:3deg"><span class="tape"></span><span class="ph"><img src="img/rhaine.jpg" alt="Rhaine Cyrel Valera" width="256" height="256" loading="lazy"></span><b>Rhaine Cyrel Valera</b><small>Co-creator</small><span class="pbub"></span></button>
+    </div>
+  </div>
+</section>
+
 <section>
   <div class="wrap cta">
     <h2>Ready for the finals?</h2>
@@ -249,7 +380,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   </div>
 </section>
 
-<footer><div class="wrap"><span>RUTA · Multimedia reviewer for BSIT</span><span>Built for finals week.</span></div></footer>
+<footer><div class="wrap"><span>RUTA · Multimedia reviewer for BSIT</span><span>Made with 💛 by Jan Emmanuel Dela Cruz &amp; Rhaine Cyrel Valera</span></div></footer>
+
+<button class="snd" id="snd" aria-pressed="true"><span class="ic">🔊</span><span class="tx">Sound on</span></button>
 
 <script>
 {
@@ -258,20 +391,175 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   const bills=[[20,'#f4a261'],[50,'#e63946'],[100,'#9b5de5'],[200,'#2a9d8f'],[500,'#d4a017'],[1000,'#1e88e5']];
   document.getElementById('bills').innerHTML=bills.map(([v,c])=>`<span class="bill" style="background:${c}">₱${v}</span>`).join('');
   const prices=[["Taho","Blocks one hit","₱1,000"],["Agimat","Revives you once","₱5,000"],["Horse ride","Runs through small obstacles","₱8,000"],["Jeepney ride","Invincible and collects all cash","₱20,000"]];
-  // overview player
-  const P=document.getElementById('player'), scenes=[...P.querySelectorAll('.vs')], D=[3.5,3.5,4,4,3.5,3.5,3];
+  const $=id=>document.getElementById(id);
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- tiny synth: every sound is made in the browser, no files ----------
+  const S=(()=>{
+    let ctx=null, master=null, on=true;
+    try{ on=localStorage.getItem('ruta-sound')!=='off'; }catch(e){}
+    function unlock(){
+      if(!on) return;
+      try{
+        if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); master=ctx.createGain(); master.gain.value=.6; master.connect(ctx.destination); }
+        if(ctx.state==='suspended') ctx.resume();
+      }catch(e){}
+    }
+    function tone(f,d=.12,type='sine',vol=.2,when=0,slide=0){
+      if(!on||!ctx) return;
+      const t=ctx.currentTime+when, o=ctx.createOscillator(), g=ctx.createGain();
+      o.type=type; o.frequency.setValueAtTime(f,t); if(slide) o.frequency.exponentialRampToValueAtTime(slide,t+d);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.012); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t+d+.03);
+    }
+    function noise(d=.3,vol=.12,when=0,f=900){
+      if(!on||!ctx) return;
+      const t=ctx.currentTime+when, n=Math.ceil(ctx.sampleRate*d), b=ctx.createBuffer(1,n,ctx.sampleRate), ch=b.getChannelData(0);
+      for(let i=0;i<n;i++) ch[i]=Math.random()*2-1;
+      const src=ctx.createBufferSource(), bp=ctx.createBiquadFilter(), g=ctx.createGain();
+      src.buffer=b; bp.type='bandpass'; bp.Q.value=1.1; bp.frequency.setValueAtTime(f*.4,t); bp.frequency.exponentialRampToValueAtTime(f*2.2,t+d);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+d*.3); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+      src.connect(bp); bp.connect(g); g.connect(master); src.start(t); src.stop(t+d);
+    }
+    const SCALE=[523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.51];
+    const MEL=[0,null,4,7,null,4,null,9,7,null,4,null,2,null,null,null,0,null,4,7,null,9,null,12,11,null,7,null,12,null,null,null], BASS=[0,5,0,7];
+    return {
+      get on(){ return on; }, get ready(){ return !!ctx && ctx.state==='running'; },
+      set(v){ on=v; try{ localStorage.setItem('ruta-sound',v?'on':'off'); }catch(e){} if(v) unlock(); },
+      unlock,
+      pop(){ tone(420,.1,'sine',.18,0,900); },
+      tick(){ tone(1400,.04,'square',.04); },
+      boing(){ tone(160,.4,'sine',.28,0,620); tone(320,.25,'triangle',.06,.05,900); },
+      honk(){ [0,.2].forEach(w=>{ tone(392,.15,'square',.07,w); tone(494,.15,'square',.06,w); }); },
+      coin(){ tone(988,.07,'square',.06); tone(1319,.22,'square',.06,.07); },
+      chaching(){ noise(.08,.12,0,4000); tone(1319,.12,'square',.05,.06); tone(1760,.3,'square',.05,.14); },
+      bark(){ tone(720,.09,'square',.08,0,340); tone(760,.11,'square',.08,.15,360); },
+      note(i){ const f=SCALE[i%8]; tone(f,.4,'triangle',.18); tone(f*2,.25,'sine',.05); },
+      ding(){ tone(1568,.8,'sine',.16); tone(2349,.5,'sine',.07,.02); },
+      correct(){ tone(784,.12,'square',.06); tone(1047,.32,'square',.06,.1); },
+      sparkle(){ [1319,1568,1976,2637].forEach((f,i)=>tone(f,.18,'sine',.09,i*.06)); },
+      whoosh(){ noise(.35,.1,0,900); },
+      fanfare(){ [523,659,784,1047].forEach((f,i)=>tone(f,i===3?.55:.14,'square',.07,i*.12)); },
+      blip(p=1){ tone((250+Math.random()*90)*p,.055,'triangle',.08); },
+      music(step){ const n=MEL[step%32]; if(n!==null) tone(523.25*2**(n/12),.22,'triangle',.045); if(step%4===0) tone(130.81*2**(BASS[Math.floor(step/8)%4]/12),.32,'sine',.09); }
+    };
+  })();
+  addEventListener('pointerdown',S.unlock,{capture:true});
+  addEventListener('keydown',S.unlock,{capture:true});
+
+  const sndBtns=[$('snd'),$('vSnd')];
+  function paintSound(){ sndBtns.forEach(b=>b.setAttribute('aria-pressed',S.on)); $('snd').querySelector('.ic').textContent=$('vSnd').textContent=S.on?'🔊':'🔇'; $('snd').querySelector('.tx').textContent=S.on?'Sound on':'Sound off'; }
+  sndBtns.forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); S.set(!S.on); paintSound(); S.pop(); }));
+  paintSound();
+
+  // ---------- floating hearts ----------
+  function burst(el,host,set=['💛','💖','✨']){
+    if(reduce) return;
+    const r=el.getBoundingClientRect(), h=host.getBoundingClientRect();
+    for(let k=0;k<6;k++){ const s=document.createElement('span'); s.className='heart'; s.textContent=set[k%set.length];
+      s.style.left=(r.left-h.left+r.width/2)+'px'; s.style.top=(r.top-h.top+r.height*.35)+'px';
+      s.style.setProperty('--dx',(Math.random()*110-55)+'px'); s.style.animationDelay=(k*55)+'ms'; host.appendChild(s); setTimeout(()=>s.remove(),1500); }
+  }
+  function bounce(el,cls='hop'){ el.classList.remove(cls); void el.getBoundingClientRect(); el.classList.add(cls); }
+  document.addEventListener('animationend',e=>{ const el=e.target.closest('.hop,.wig,.jump,.spin,.lit'); if(el) el.classList.remove('hop','wig','jump','spin','lit'); });
+
+  // ---------- hero cast ----------
+  const stage=$('stage');
+  function say(g,text,pitch,silent){
+    const tx=g.querySelector('.bub text'), rc=g.querySelector('.bub rect');
+    tx.textContent=text; const w=Math.max(46,tx.getComputedTextLength()+26); rc.setAttribute('x',-w/2); rc.setAttribute('width',w);
+    clearInterval(g._ti); clearTimeout(g._to); g.classList.add('say');
+    const ch=[...text]; let i=0; tx.textContent='';
+    g._ti=setInterval(()=>{ i++; tx.textContent=ch.slice(0,i).join(''); if(!silent&&i%2) S.blip(pitch);
+      if(i>=ch.length){ clearInterval(g._ti); g._to=setTimeout(()=>g.classList.remove('say'),1900); } },40);
+  }
+  const CAST={
+    kerwin:{p:.8,set:['💛','🚌','✨'],lines:['Sakay na! Cubao, Quiapo!','Bayad po? Salamat!','Kapit lang, mga pasahero!','Beep beep! 🚌','Good luck sa finals!']},
+    jan:{p:1,set:['💙','✨','📚'],lines:["Hi! I'm Jan! 👋",'We made RUTA!','Bayad po, Kuya!','Review habang tumatakbo!']},
+    rhaine:{p:1.4,set:['💖','✨','🌸'],lines:["Hi! I'm Rhaine! ✨",'Para po! Joke lang 😆','Pasado tayo sa finals!','Tara, laro na!']}
+  };
+  function poke(id){ const c=CAST[id], g=$(id); c.i=((c.i??-1)+1)%c.lines.length; bounce(g); say(g,c.lines[c.i],c.p); burst(g.querySelector('.nod'),stage,c.set); }
+  function act(el,fn){ el.addEventListener('click',e=>{ e.stopPropagation(); fn(); }); el.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); e.stopPropagation(); fn(); } }); }
+  ['kerwin','jan','rhaine'].forEach(id=>act($(id),()=>poke(id)));
+  act($('jeep'),()=>{ bounce($('jeep')); S.honk(); say($('kerwin'),'Beep beep! 🚌',.8,true); });
+  act($('sun'),()=>{ bounce($('sun'),'spin'); S.sparkle(); burst($('sun'),stage,['✨','⭐','🌟']); });
+  act($('dog'),()=>{ bounce($('dog')); S.bark(); say($('dog'),'Arf! Arf! 🐶',0,true); burst($('dog').querySelector('.dogb'),stage,['💛','🦴','💖']); });
+
+  // ---------- team polaroids ----------
+  const TEAM={jan:["Hi! I'm Jan! 👋",'Sakay na sa RUTA!','Good luck sa finals!'],rhaine:["Hi! I'm Rhaine! ✨",'Thanks for playing! 💖','Pasado tayo, promise!']};
+  document.querySelectorAll('.pol').forEach(b=>b.addEventListener('click',()=>{
+    const who=b.dataset.who, lines=TEAM[who]; b._i=((b._i??-1)+1)%lines.length; const text=lines[b._i], bub=b.querySelector('.pbub');
+    bounce(b); burst(b.querySelector('.ph'),b,CAST[who].set);
+    clearInterval(b._ti); clearTimeout(b._to); b.classList.add('say'); const ch=[...text]; let i=0; bub.textContent='';
+    b._ti=setInterval(()=>{ i++; bub.textContent=ch.slice(0,i).join(''); if(i%2) S.blip(CAST[who].p); if(i>=ch.length){ clearInterval(b._ti); b._to=setTimeout(()=>b.classList.remove('say'),2000); } },40);
+  }));
+
+  // ---------- overview player ----------
+  const P=$('player'), scenes=[...P.querySelectorAll('.vs')], D=[3.5,3.5,4,4,3.5,3.5,3];
   const TOTAL=D.reduce((a,b)=>a+b,0), starts=D.map((d,i)=>D.slice(0,i).reduce((a,b)=>a+b,0));
-  const btn=document.getElementById('vPlay'), prog=document.getElementById('vProg'), time=document.getElementById('vTime');
-  let t=0, cur=-1, playing=false, last=0, started=false;
+  const btn=$('vPlay'), prog=$('vProg'), time=$('vTime'), subs=$('vSubs'), sName=$('sName'), sTxt=$('sTxt'), tap=$('tapSnd');
+  const SUB=[["JAN","Finals week na! Your reviewer is boring? Run it instead!"],
+    ["RHAINE","Step one: make your runner. Hair, outfit, even a salakot!"],
+    ["JAN","Swipe, or use the keys, to switch lanes, jump and slide."],
+    ["RHAINE","Run through the gate with the right answer. Plus 100 points!"],
+    ["JAN","Grab peso bills and buy power-ups like taho and agimat."],
+    ["RHAINE","Eight stops. Every stop gets faster, then the Final Exam!"],
+    ["JAN & RHAINE","RUTA: Run. Answer. Pass. Tara, laro na!"]];
+  const PITCH={"JAN":1,"RHAINE":1.4,"JAN & RHAINE":1.2};
+  // sound cues, in seconds from the start of each scene
+  const EV=[];
+  const cue=(s,at,fn)=>EV.push({at:starts[s]+at,fn});
+  cue(0,.05,S.sparkle); cue(0,.3,S.whoosh);
+  cue(1,.05,S.boing); cue(1,.45,S.pop);
+  cue(2,.1,S.whoosh); cue(2,.5,S.honk); cue(2,1.2,S.whoosh); cue(2,1.6,S.bark); cue(2,2.3,S.whoosh);
+  cue(3,.2,S.pop); cue(3,1.6,S.tick); cue(3,1.9,S.correct);
+  for(let k=0;k<6;k++) cue(4,.3+k*.1,S.coin); for(let k=0;k<4;k++) cue(4,1.1+k*.15,S.pop);
+  for(let k=0;k<8;k++) cue(5,.3+k*.32,k===7?S.ding:()=>S.note(k));
+  cue(6,.05,S.fanfare); cue(6,.5,S.honk);
+  let t=0, cur=-1, playing=false, last=0, started=false, lastSub=-1, lastN=-1, lastStep=-1;
   const fmt=s=>'0:'+String(Math.floor(s)).padStart(2,'0');
   function setScene(i){ if(i===cur) return; scenes.forEach(s=>s.classList.remove('on')); void P.offsetWidth; scenes[i].classList.add('on'); cur=i; }
-  function draw(){ let i=starts.findLastIndex(s=>t>=s); setScene(Math.max(0,i)); prog.style.width=(t/TOTAL*100)+'%'; time.textContent=fmt(t)+' / '+fmt(TOTAL); }
-  function tick(now){ if(!playing) return; t+=Math.min(.1,(now-last)/1000); last=now; if(t>=TOTAL){ t=TOTAL-.001; draw(); pause(); return; } draw(); requestAnimationFrame(tick); }
-  function play(){ if(t>=TOTAL-.01){ t=0; cur=-1; } playing=started=true; P.classList.remove('paused'); btn.textContent='❚❚'; btn.setAttribute('aria-label','Pause'); last=performance.now(); requestAnimationFrame(tick); }
-  function pause(){ playing=false; P.classList.add('paused'); btn.textContent='▶'; btn.setAttribute('aria-label','Play'); }
+  function drawSub(i){
+    subs.classList.toggle('live',started);
+    const [who,line]=SUB[i], n=Math.min(line.length,Math.floor((t-starts[i])*line.length/(D[i]*.6))+1);
+    if(i!==lastSub){ lastSub=i; lastN=0; sName.textContent=who; }
+    if(n!==lastN){ if(playing&&n>lastN&&n%2) S.blip(PITCH[who]); lastN=n; sTxt.textContent=line.slice(0,n); }
+  }
+  function draw(){ const i=Math.max(0,starts.findLastIndex(s=>t>=s)); setScene(i); drawSub(i); prog.style.width=(t/TOTAL*100)+'%'; time.textContent=fmt(t)+' / '+fmt(TOTAL); tap.hidden=!(playing&&S.on&&!S.ready); }
+  function tick(now){
+    if(!playing) return;
+    const prev=t; t+=Math.min(.1,(now-last)/1000); last=now;
+    EV.forEach(e=>{ if(e.at>prev&&e.at<=t) e.fn(); });
+    const step=Math.floor(t/.25); if(step!==lastStep){ lastStep=step; S.music(step); }
+    if(t>=TOTAL){ t=TOTAL-.001; draw(); pause(); return; }
+    draw(); requestAnimationFrame(tick);
+  }
+  function play(){ if(t>=TOTAL-.01){ t=0; cur=-1; lastSub=-1; } playing=started=true; P.classList.remove('paused'); btn.textContent='❚❚'; btn.setAttribute('aria-label','Pause'); last=performance.now(); requestAnimationFrame(tick); }
+  function pause(){ playing=false; P.classList.add('paused'); btn.textContent='▶'; btn.setAttribute('aria-label','Play'); tap.hidden=true; }
   P.addEventListener('click',e=>{ if(e.target.closest('.ctrl')&&e.target!==btn) return; playing?pause():play(); });
-  document.getElementById('vBar').addEventListener('click',e=>{ e.stopPropagation(); const r=e.currentTarget.getBoundingClientRect(); t=(e.clientX-r.left)/r.width*TOTAL; cur=-1; draw(); if(!playing) play(); });
+  tap.addEventListener('click',e=>{ e.stopPropagation(); S.unlock(); tap.hidden=true; });
+  $('vCC').addEventListener('click',e=>{ e.stopPropagation(); const on=P.classList.toggle('cc'); e.currentTarget.setAttribute('aria-pressed',on); S.tick(); });
+  $('vBar').addEventListener('click',e=>{ e.stopPropagation(); const r=e.currentTarget.getBoundingClientRect(); t=(e.clientX-r.left)/r.width*TOTAL; cur=-1; lastSub=-1; draw(); if(!playing) play(); });
   draw();
+
+  // ---------- cute sounds around the page ----------
+  let hovered=null;
+  document.addEventListener('pointerover',e=>{
+    if(e.pointerType!=='mouse') return;
+    const el=e.target.closest('.btn,.step,.bill,.board li,.sign li,.pol,.snd'); if(el===hovered) return; hovered=el; if(!el) return;
+    if(el.matches('.sign li')){ const i=[...el.parentNode.children].indexOf(el); S.note(i); bounce(el,'lit'); } else S.pop();
+  });
+  document.addEventListener('click',e=>{
+    const step=e.target.closest('.step'), bill=e.target.closest('.bill'), item=e.target.closest('.board li'), stop=e.target.closest('.sign li');
+    if(step){ bounce(step,'wig'); S.boing(); }
+    if(bill){ bounce(bill,'jump'); S.coin(); }
+    if(item){ bounce(item,'wig'); S.chaching(); }
+    if(stop){ const i=[...stop.parentNode.children].indexOf(stop); bounce(stop,'lit'); i===7?S.ding():S.note(i); }
+  });
+  document.querySelectorAll('a.btn').forEach(a=>a.addEventListener('click',e=>{
+    if(!S.on||!S.ready||e.metaKey||e.ctrlKey||e.shiftKey||e.button) return;
+    e.preventDefault(); S.honk(); setTimeout(()=>{ location.href=a.href; },420);
+  }));
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window)
     new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting && !started) play(); else if(!e.isIntersecting && playing) pause(); }),{threshold:.6}).observe(P);
   document.getElementById('prices').innerHTML=prices.map(([a,d,p])=>`<li><span><b>${a}</b><small>${d}</small></span><span class="p">${p}</span></li>`).join('');
